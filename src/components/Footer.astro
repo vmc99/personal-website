@@ -58,6 +58,9 @@ import { site, social } from '../site';
 
 <style>
   .site-foot { background: var(--ground); color: var(--ink); margin-top: var(--space-7); overflow: clip; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-foot { transition: background-color .45s ease-out, color .45s ease-out; }
+  }
   .foot-in {
     padding-block: var(--space-6); display: grid; gap: var(--space-5) var(--space-6);
     grid-template-columns: minmax(0, 1fr); align-items: center;

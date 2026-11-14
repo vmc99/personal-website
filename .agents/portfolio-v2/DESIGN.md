@@ -44,7 +44,7 @@ Unchanged: Astro, Light / Dark / System, GSAP as the animation engine, the portf
 
 ### Colour tokens
 
-Implemented (15 November 2026) as registered colour properties with plain light and dark values, so a theme change fades the tokens themselves. `light-dark()` was the first choice but Chrome does not animate it inside a registered property. See Themes.
+Implement each token once with `light-dark()` and let `color-scheme` choose. No duplicated dark block.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ Moving to Cloudflare or Vercel later needs no code change. It would only be wort
 - Safari can clear script-written storage after seven days without a visit, so there an explicit choice may revert to System. Accepted.
 - Listen for the `storage` event so an open tab follows a change made in another tab.
 - Point Expressive Code's theme selector at `data-theme` so code follows the switch.
-- Switching fades colours over 0.45s, as in the preview: backgrounds, text, borders and the theme button's background fade; the label and icon swap at once. The colour tokens are faded on `<html>` and on the inverted footer only, and every element reads them, so all text changes in step in every browser (fading colour on each element made nested and bold text trail behind in Safari). Syntax-highlight colours in code blocks switch at once; the code background fades. Instant under reduced motion. Changed 15 November 2026 from a view-transition cross-fade, which misbehaved when the page was zoomed.
+- Switching works as in the preview: the page, header, colour fields, footer, theme button and cells fade their colours over 0.45s, and text inside them follows; links, grey secondary text and code colours switch at once; the button label swaps at once. Instant under reduced motion. Settled 15 November 2026 after three detours, each worse: a view-transition cross-fade (broke when zoomed, needed special cases), a fade on every element (nested text trailed behind in Safari), and animating the colour tokens (Chrome restyled the whole page every frame: about 9 frames in 0.6s instead of 36). Keep the list short.
 
 ## Inputs from Vamsi
 

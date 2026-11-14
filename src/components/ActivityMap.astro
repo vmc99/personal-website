@@ -131,6 +131,7 @@ const count = shown.length;
   .heat a.on { background: var(--accent); }
   .heat a.on:hover { background: var(--accent-hover); }
   .heat a:focus-visible { outline-offset: 1px; }
+  @media (prefers-reduced-motion: no-preference) { .heat :is(i, a) { transition: background-color .45s ease-out; } }
   figcaption { max-width: 62ch; }
 
   /* The preview card. No shadow, as everywhere; the border separates it. */

@@ -79,6 +79,14 @@
   @view-transition { navigation: none; }
 }
 
+/* Theme change, as in the preview: the big surfaces fade their colours over 0.45s; everything
+   inside them follows. Small coloured text (links, captions) switches at once. Kept to a short
+   list on purpose: fading every element, or animating the tokens, made Chrome restyle the whole
+   page every frame. */
+@media (prefers-reduced-motion: no-preference) {
+  body, .field { transition: background-color .45s ease-out, color .45s ease-out; }
+}
+
 /* Intro (Intro.astro): until its script takes over, cover the page so it does not show and then
    vanish under the overlay. If the script never runs, the cover fades out by itself. */
 html.intro-pending:not(.intro-run) body::after {

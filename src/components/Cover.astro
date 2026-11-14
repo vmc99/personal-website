@@ -26,4 +26,5 @@ const level = (i: number) => {
   .l1 { background: color-mix(in oklab, var(--ink) 26%, transparent); }
   .l2 { background: color-mix(in oklab, var(--ink) 52%, transparent); }
   .l3 { background: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { i { transition: background-color .45s ease-out; } }
 </style>
