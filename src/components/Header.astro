@@ -24,14 +24,19 @@ const name = isBlog ? site.blog.name : site.author;
       <span class="brand-mark"><Mark kind={isBlog ? 'prompt' : 'v'} /></span>
       <span class="brand-name" aria-hidden="true"><span class="w1">{name}</span></span>
     </a>
-    <nav class="site-nav" aria-label="Primary">
-      {nav.map((item) => (
-        <a href={item.href} aria-current={path === item.href ? 'page' : undefined} class:list={{ wide: item.label === 'About' || item.label === 'Contact' }}>
-          {item.label}
-        </a>
-      ))}
+    <nav class:list={['site-nav', { 'has-menu': nav.length > 3 }]} aria-label="Primary">
+      <ul class="nav-links" id="nav-links">
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
       {isBlog && <Search />}
       <ThemeSwitch />
+      {nav.length > 3 && (
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" hidden>
+          <span aria-hidden="true"></span>
+        </button>
+      )}
     </nav>
   </div>
 </header>
@@ -86,6 +91,29 @@ const name = isBlog ? site.blog.name : site.author;
     });
   }
   startPresence();
+
+  // Small screens: the links live in a panel under the header, opened by the menu button.
+  // The theme button stays in the header. Without JavaScript the links simply wrap (see CSS).
+  const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  if (menuBtn) {
+    menuBtn.hidden = false;
+    const setOpen = (open: boolean) => {
+      root.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    };
+    menuBtn.addEventListener('click', () => setOpen(!root.classList.contains('menu-open')));
+    document.getElementById('nav-links')!.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) setOpen(false);
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('menu-open')) { setOpen(false); menuBtn.focus(); }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (root.classList.contains('menu-open') && !(e.target as Element).closest('.site-head')) setOpen(false);
+    });
+    matchMedia('(min-width: 761px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  }
 </script>
 
 <style>
@@ -142,8 +170,53 @@ const name = isBlog ? site.blog.name : site.author;
   @keyframes cursor { 0%, 50% { opacity: 0; } 51%, 100% { opacity: 1; } }
 
   .site-nav { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 28px); font-size: var(--step-small); font-weight: 500; }
+  .nav-links { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 28px); list-style: none; margin: 0; padding: 0; }
   .site-nav a { color: inherit; text-decoration: none; padding-block: 6px; }
   .site-nav a:hover, .site-nav a[aria-current='page'] { color: var(--accent); }
-  @media (max-width: 640px) { .site-nav .wide { display: none; } }
+
+  /* The menu button: three bars that cross into an X when open. Shown only on small screens. */
+  .menu-btn {
+    display: none; width: 37px; height: 37px; border: 0; border-radius: 999px; padding: 0;
+    background: var(--raised); color: var(--ink); cursor: pointer; place-items: center;
+  }
+  .menu-btn span, .menu-btn span::before, .menu-btn span::after {
+    display: block; width: 15px; height: 1.5px; border-radius: 1px; background: currentColor;
+  }
+  .menu-btn span { position: relative; }
+  .menu-btn span::before, .menu-btn span::after { content: ''; position: absolute; left: 0; }
+  .menu-btn span::before { top: -5px; }
+  .menu-btn span::after { top: 5px; }
+  :global(.menu-open) .menu-btn span { background: transparent; }
+  :global(.menu-open) .menu-btn span::before { top: 0; transform: rotate(45deg); }
+  :global(.menu-open) .menu-btn span::after { top: 0; transform: rotate(-45deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-btn { transition: background-color .45s ease-out, color .45s ease-out; }
+    .menu-btn span::before, .menu-btn span::after { transition: transform .2s ease-out, top .2s ease-out; }
+  }
+
+  @media (max-width: 760px) {
+    /* With JavaScript: the links become a panel under the header; the theme button stays put. */
+    :global(.js) .has-menu .menu-btn { display: grid; }
+    /* Pass the page's background down to the panel, so it fades with the page on a theme change. */
+    .head-in, .site-nav { background-color: inherit; }
+    :global(.js) .has-menu .nav-links {
+      position: absolute; left: 0; right: 0; top: 100%;
+      flex-direction: column; align-items: stretch; gap: 0;
+      padding: var(--space-2) var(--gutter) var(--space-5);
+      background-color: inherit; box-shadow: 0 1px 0 var(--line);
+      font: 400 clamp(1.75rem, 1.4rem + 2vw, 2.25rem)/1.1 var(--font-serif); letter-spacing: -0.02em;
+      visibility: hidden; opacity: 0; transform: translateY(-6px);
+    }
+    :global(.js) .has-menu .nav-links a { display: block; padding-block: 12px; }
+    :global(.js) .has-menu .nav-links li + li { border-top: 1px solid var(--line); }
+    :global(.js.menu-open) .has-menu .nav-links { visibility: visible; opacity: 1; transform: none; }
+    .site-nav.has-menu { gap: 10px; }
+    /* Without JavaScript: no button, so the links wrap onto a second row. */
+    :global(html:not(.js)) .head-in { flex-wrap: wrap; }
+    :global(html:not(.js)) .nav-links { flex-wrap: wrap; }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .has-menu .nav-links { transition: opacity .2s ease-out, transform .2s ease-out, visibility .2s; }
+  }
   @media (max-width: 380px) { .brand { font-size: 1.125rem; gap: 9px; } }
 </style>

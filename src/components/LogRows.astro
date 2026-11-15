@@ -1,0 +1,77 @@
+---
+// "Where I've worked" and "Where I've studied": one row per place, each with a strip of cells on a
+// shared time axis, one cell per quarter, filled while Vamsi was there. The Logbook motif again:
+// cells on a grid, filled in over time. Both sections use the same axis so their strips line up.
+// The strip is decorative; the dates are in the text.
+import Placeholder from './Placeholder.astro';
+import type { Entry } from '../data/experience';
+
+interface Props {
+  entries: Entry[];
+  tone?: 'work' | 'study';
+  axis?: boolean; // show the year labels above the first row
+}
+const { entries, tone = 'work', axis = false } = Astro.props;
+
+const FROM = 2018;
+const now = new Date();
+const TO = now.getUTCFullYear();
+const years = Array.from({ length: TO - FROM + 1 }, (_, i) => FROM + i);
+const q = (ym: string) => { const [y, m] = ym.split('-').map(Number); return (y - FROM) * 4 + Math.floor((m - 1) / 3); };
+const nowQ = (TO - FROM) * 4 + Math.floor(now.getUTCMonth() / 3);
+const total = years.length * 4;
+const cells = (e: Entry) => {
+  const a = q(e.start), b = e.end ? q(e.end) : nowQ;
+  return Array.from({ length: total }, (_, i) => (i > nowQ ? 'future' : i >= a && i <= b ? 'on' : ''));
+};
+---
+<ol class:list={['log-rows', tone]}>
+  {entries.map((e, i) => (
+    <li>
+      <div class="who">
+        <h3>{e.url ? <a href={e.url}>{e.org}</a> : e.org}</h3>
+        <p class="role">{e.role}</p>
+        <p class="when">{e.when} · {e.where}</p>
+      </div>
+      <div class="what">
+        {axis && i === 0 && (
+          <div class="axis" aria-hidden="true" style={`--years:${years.length}`}>
+            {years.map((y) => <span>’{String(y).slice(2)}</span>)}
+          </div>
+        )}
+        <div class="strip" aria-hidden="true" style={`--n:${total}`}>
+          {cells(e).map((c) => <i class={c || undefined}></i>)}
+        </div>
+        {e.note && <p class="note">{e.note}</p>}
+        {e.placeholder && <p class="note"><Placeholder note={e.placeholder}>Details to come.</Placeholder></p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .log-rows { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; gap: var(--space-3) var(--space-6); padding-block: var(--space-4); align-items: start; }
+  li + li { border-top: 1px solid var(--line); }
+  @media (min-width: 900px) { li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+  h3 { font: 400 clamp(1.5rem, 1.25rem + 1vw, 2rem)/1.1 var(--font-serif); letter-spacing: -0.015em; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { color: var(--accent); }
+  .role { margin-top: 6px; }
+  .when { font-size: var(--step-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .what { display: grid; gap: var(--space-2); }
+  .strip { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: clamp(1px, 0.25vw, 3px); }
+  .strip i { aspect-ratio: 1; border-radius: 2px; background: var(--cell-idle); }
+  .strip i.on { background: var(--accent); }
+  .study .strip i.on { background: var(--t2); }
+  .strip i.future { background: transparent; }
+  .axis {
+    display: grid; grid-template-columns: repeat(var(--years), 1fr);
+    font-size: var(--step-small); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .note { color: var(--muted); max-width: 62ch; }
+  /* In the first row the strip sits under the year labels; nudge the name down to meet it. */
+  @media (min-width: 900px) { li:first-child:has(.axis) .who { padding-top: calc(var(--step-small) + var(--space-2)); } }
+</style>

@@ -33,11 +33,13 @@ export const social = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vmc99' },
 ];
 
+// In page order. On small screens these collapse into the menu; the theme button stays out.
 export const portfolioNav = [
-  { label: 'Work', href: '/#work' },
   { label: 'About', href: '/#about' },
+  { label: 'Work', href: '/#work' },
   { label: 'Blog', href: '/blog/' },
   { label: 'Contact', href: '/#contact' },
+  { label: 'Résumé', href: '/static/resume.pdf' },
 ];
 
 export const blogNav = [

@@ -1,11 +1,13 @@
 ---
-// Portfolio home: hero, selected work, experience, about, writing (once two real posts exist).
+// Portfolio home, in Vamsi's own section wording: hero, About me, Things I've built, Where I've
+// worked, Where I've studied, What I've been writing (once two real posts exist).
 // The contact band is the shared footer. The owl lives in the hero's cell field. Unconfirmed copy is wrapped in <Placeholder>. See DESIGN.md.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Placeholder from '../components/Placeholder.astro';
 import OwlField from '../components/OwlField.astro';
-import { experience, education, otherProjects, type Entry } from '../data/experience';
+import LogRows from '../components/LogRows.astro';
+import { experience, education, otherProjects } from '../data/experience';
 import { getPosts, formatDate, isoDate } from '../lib/posts';
 import { site } from '../site';
 
@@ -31,8 +33,22 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
   </div></section>
 
   <div class="wrap">
+    <section class="band about" id="about" aria-labelledby="about-h">
+      <h2 id="about-h" class="band-h">About me</h2>
+      <div class="about-text">
+        <Placeholder block note="About me: Vamsi to review this wording, adapted from the live site">
+          <p class="about-lead">I’m a software engineer at AECOM, working on AI for engineering. Before that I finished my MSc in Software Systems Engineering at UCL, where I worked with IBM Research on using large language models to refactor legacy code.</p>
+          <div class="about-cols">
+            <p>Before London I spent two years at Accenture, building and testing claims systems for Cigna, and interned at Blobcity. I enjoy problems where systems, automation and AI meet: modernising old codebases, building developer tools, and turning research into software that holds up in production.</p>
+            <p>Most days that means Python, with LangGraph and LangChain for agents, FastAPI or Django behind them, and PyTorch when a model needs training. I also write Java, SQL, Go and Swift. Outside work you’ll find me watching films, trying new games, or grinding competitive Valorant.</p>
+          </div>
+        </Placeholder>
+        <p class="about-links"><a href="/static/resume.pdf">Résumé (PDF)</a> <span aria-hidden="true">·</span> <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+    </section>
+
     <section class="band" id="work" aria-labelledby="work-h">
-      <h2 id="work-h" class="band-h">Selected work</h2>
+      <h2 id="work-h" class="band-h">Things I’ve built</h2>
       <div class="fields">
         {selected.map((p) => (
           <a class={`field f-${p.data.field}`} href={`/work/${p.id}/`}>
@@ -42,54 +58,31 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
           </a>
         ))}
       </div>
+      <h3 class="sub-h">And some smaller ones</h3>
       <ul class="others">
         {otherProjects.map((o) => (
-          <li><a href={o.href}>{o.name}</a> <span>{o.note}</span></li>
+          <li>
+            <h4><a href={o.href}>{o.name}</a></h4>
+            <p>{o.note}</p>
+            <span class="stack">{o.stack.join(', ')}</span>
+          </li>
         ))}
       </ul>
     </section>
 
-    <section class="band" id="experience" aria-labelledby="exp-h">
-      <h2 id="exp-h" class="band-h">Experience</h2>
-      <ol class="entries">
-        {experience.map((e: Entry) => (
-          <li>
-            <span class="when">{e.when}</span>
-            <div>
-              <h3>{e.role}, <span class="org">{e.org}</span></h3>
-              {e.note && <p>{e.note}</p>}
-              {e.placeholder && <p><Placeholder note={e.placeholder}>Details to come.</Placeholder></p>}
-            </div>
-            <span class="where">{e.where}</span>
-          </li>
-        ))}
-      </ol>
-      <h3 class="sub-h">Education</h3>
-      <ol class="entries">
-        {education.map((e) => (
-          <li>
-            <span class="when">{e.when}</span>
-            <div><h3>{e.role}, <span class="org">{e.org}</span></h3></div>
-            <span class="where">{e.where}</span>
-          </li>
-        ))}
-      </ol>
+    <section class="band" id="worked" aria-labelledby="worked-h">
+      <h2 id="worked-h" class="band-h">Where I’ve worked</h2>
+      <LogRows entries={experience} axis />
     </section>
 
-    <section class="band about" id="about" aria-labelledby="about-h">
-      <h2 id="about-h" class="band-h">About</h2>
-      <div class="about-text">
-        <Placeholder block note="About: Vamsi to review this wording, adapted from the live site">
-          <p>I am a software engineer at AECOM, working on AI for engineering. Before that I finished an MSc in Software Systems Engineering at UCL, where I worked with IBM Research on applying large language models to legacy code refactoring and software quality analysis. Earlier I spent two years at Accenture on large-scale delivery for Cigna, after an internship at Blobcity.</p>
-          <p>I like problems where systems, automation and AI meet: modernising old codebases, building developer tools, and turning research into software that holds up in production. Outside work it is films, new games, and competitive Valorant.</p>
-        </Placeholder>
-        <p><a href="/static/resume.pdf">Résumé (PDF)</a></p>
-      </div>
+    <section class="band" id="studied" aria-labelledby="studied-h">
+      <h2 id="studied-h" class="band-h">Where I’ve studied</h2>
+      <LogRows entries={education} tone="study" axis />
     </section>
 
     {posts.length >= 2 && (
       <section class="band" id="writing" aria-labelledby="writing-h">
-        <h2 id="writing-h" class="band-h">Writing</h2>
+        <h2 id="writing-h" class="band-h">What I’ve been writing</h2>
         <ul class="writing">
           {posts.slice(0, 3).map((p) => (
             <li>
@@ -114,35 +107,34 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
   .hero-text { display: grid; gap: var(--space-5); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 
-  .band { padding-bottom: var(--space-7); }
+  .band { padding-bottom: var(--space-7); scroll-margin-top: 72px; }
   .band-h { font: 400 var(--step-head)/1.04 var(--font-serif); letter-spacing: -0.02em; margin-bottom: var(--space-5); }
   .sub-h { font: 600 var(--step-body)/1.3 var(--font-sans); margin: var(--space-6) 0 var(--space-2); }
 
+  /* About me: the heading sits beside the text on wide screens, on the same split as the hero. */
+  .about { display: grid; gap: 0 var(--space-6); }
+  @media (min-width: 900px) { .about { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  .about-text { display: grid; gap: var(--space-4); }
+  .about-lead { font: 400 clamp(1.375rem, 1.15rem + 1vw, 1.875rem)/1.3 var(--font-serif); letter-spacing: -0.01em; text-wrap: pretty; }
+  .about-cols { display: grid; gap: var(--space-3) var(--space-5); }
+  @media (min-width: 640px) { .about-cols { grid-template-columns: 1fr 1fr; } }
+
   .fields { display: grid; gap: var(--space-3); }
-  @media (min-width: 900px) { .fields { grid-template-columns: 7fr 5fr; } }
-  .fields .field { min-height: 300px; }
+  @media (min-width: 900px) { .fields { grid-template-columns: 7fr 5fr; } .fields .field { min-height: 300px; } }
+  .fields .field .meta { padding-top: var(--space-3); }
   .field h3 { font: 400 var(--step-head)/1.02 var(--font-serif); letter-spacing: -0.02em; }
   .field p { max-width: 44ch; }
   .field .meta { margin-top: auto; }
 
-  .others { list-style: none; padding: 0; margin-top: var(--space-5); display: grid; gap: var(--space-3); }
-  @media (min-width: 760px) { .others { grid-template-columns: 1fr 1fr; column-gap: var(--space-6); } }
-  .others a { font-weight: 600; }
-  .others span { color: var(--muted); }
-
-  .entries { list-style: none; padding: 0; }
-  .entries li { display: grid; gap: var(--space-1) var(--space-4); padding-block: var(--space-4); }
-  .entries li + li { border-top: 1px solid var(--line); }
-  @media (min-width: 760px) {
-    .entries li { grid-template-columns: 11rem 1fr 8rem; align-items: baseline; }
-    .entries .where { text-align: right; }
-  }
-  .entries h3 { font: 600 var(--step-body)/1.35 var(--font-sans); }
-  .entries .org { font-weight: 400; }
-  .entries p { color: var(--muted); max-width: 62ch; margin-top: 4px; }
-  .when, .where { font-size: var(--step-small); color: var(--muted); font-variant-numeric: tabular-nums; }
-
-  .about-text { display: grid; gap: var(--space-4); max-width: 62ch; }
+  .others { list-style: none; padding: 0; }
+  .others li { display: grid; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); align-items: baseline; }
+  .others li + li { border-top: 1px solid var(--line); }
+  @media (min-width: 760px) { .others li { grid-template-columns: 16rem minmax(0, 1fr) auto; } }
+  .others h4 { font: 400 clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)/1.2 var(--font-serif); letter-spacing: -0.01em; }
+  .others h4 a { color: inherit; text-decoration: none; }
+  .others h4 a:hover { color: var(--accent); }
+  .others p { color: var(--muted); max-width: 60ch; }
+  .others .stack { font-size: var(--step-small); color: var(--muted); }
 
   .writing { list-style: none; padding: 0; display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
   .writing time { color: var(--muted); font-size: var(--step-small); margin-right: var(--space-3); }

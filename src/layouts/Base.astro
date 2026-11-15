@@ -32,6 +32,7 @@ const ogImage = new URL(image ?? (half === 'blog' ? '/og/blog.png' : '/og/home.p
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Apply a stored Light/Dark choice before first paint. System needs no script. -->
     <script is:inline>
+      document.documentElement.classList.add('js'); // lets CSS collapse the menu only when it can be opened
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
