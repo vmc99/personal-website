@@ -36,7 +36,7 @@ Only when Vamsi asks for it.
 3. Review the production build of `v2` locally (`astro build`, then `astro preview`). GitHub Pages has no preview deployments.
 4. Merge `v2` into `main` with the deploy workflow in place, and in the repository's Pages settings change the source from "Deploy from a branch" to "GitHub Actions". The custom domain setting stays as it is. Do both in one sitting: between the merge and the settings change, Pages would try to build the new `main` as a Jekyll site.
 5. Check on the live domain: `/`, `/blog/`, one article, `/privacy-policy/`, `/static/resume.pdf`, `/sitemap.xml`, `/robots.txt`, the 404 page, and that `/terminal-logs.html` forwards to `/blog/` and `www.mvamsi.com` still redirects to the apex.
-6. Replace the analytics tag and update the privacy policy to describe the analytics in use and the stored theme choice.
+6. Analytics: Vamsi adds mvamsi.com under Web Analytics in a Cloudflare account (no DNS change), and the token goes into `analytics.cloudflareToken` in `src/site.ts`. The privacy policy updates itself from that setting; read it once live. The old GA4 property can be deleted.
 7. Submit the new sitemap in Google Search Console.
 
 Rollback: set the Pages source back to "Deploy from a branch" and revert the merge on `main` (or reset it to the tagged commit). DNS and mail are never touched, so there is nothing else to restore.

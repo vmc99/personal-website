@@ -22,6 +22,12 @@ export const topics: Record<string, { label: string; field: Field }> = {
 };
 export const topic = (slug: string) => topics[slug] ?? { label: slug, field: 'green' as Field };
 
+// Cloudflare Web Analytics. Empty means off. Get the token from the Cloudflare dashboard:
+// Web Analytics > Add a site > mvamsi.com (no DNS change needed), then copy the token from the snippet.
+export const analytics = {
+  cloudflareToken: '',
+};
+
 export const social = [
   { label: 'GitHub', href: 'https://github.com/vmc99' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vmc99' },

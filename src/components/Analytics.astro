@@ -1,0 +1,10 @@
+---
+// Cloudflare Web Analytics: one script, no cookies, no local or session storage (checked on
+// 16 November 2026). It sends one report per page view to Cloudflare. Loaded only in a
+// production build and only once a token is set in src/site.ts. The token is public by design.
+import { analytics } from '../site';
+const token = import.meta.env.PROD ? analytics.cloudflareToken : '';
+---
+{token && (
+  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })}></script>
+)}
