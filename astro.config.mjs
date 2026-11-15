@@ -7,6 +7,11 @@ import expressiveCode from 'astro-expressive-code';
 export default defineConfig({
   site: 'https://mvamsi.com',
   trailingSlash: 'always',
+  // CSS goes inside each page instead of separate files. Chrome drops the cross-document
+  // view transition when the new page has to fetch or revalidate its stylesheets and scripts
+  // (a cold cache, an expired cache, `astro preview`); with the CSS inline it runs every time.
+  // About 10KB gzipped per page. See DESIGN.md, "Page transitions".
+  build: { inlineStylesheets: 'always' },
   integrations: [
     // Must come before mdx so code blocks in .mdx posts are handled too.
     expressiveCode({
