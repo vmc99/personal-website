@@ -39,7 +39,7 @@
 <body>
 <div class="wrap">
   <h1>Favicon options</h1>
-  <p class="intro">The five-cell V on a tile, in colour pairs taken from the Logbook tokens. Each is shown at app-icon, 32px and real 16px size, and in light and dark browser tab bars. Where an option has a dark-mode variant, the dark tab shows it, as an SVG favicon would. Option A is what the site uses now.</p>
+  <p class="intro">The five-cell V on a tile, in colour pairs taken from the Logbook tokens. Each is shown at app-icon, 32px and real 16px size, and in light and dark browser tab bars. Where an option has a dark-mode variant, the dark tab shows it, as an SVG favicon would. Option B is what the site uses now; to switch, change <code>public/favicon.svg</code> and run <code>npm run icons</code> to regenerate the PNG and ICO sizes from it.</p>
   <div class="grid" id="grid"></div>
 </div>
 <script>
@@ -47,8 +47,8 @@
   const svg = (tile, cell, rx = 12) => `<svg viewBox="0 0 64 64" aria-hidden="true">${tile ? `<rect width="64" height="64" rx="${rx}" fill="${tile}"/>` : ''}<g fill="${cell}">${V.map(([x,y]) => `<rect x="${x}" y="${y}" width="8" height="8" rx="1.6"/>`).join('')}</g></svg>`;
   // [name, note, light [tile, cell], dark [tile, cell]]
   const OPTS = [
-    ['A. Accent tile (current)', 'Deep green tile, stone cells; mint tile, dark cells in dark mode.', ['#0E6A4B', '#F2F1EC'], ['#7FDCAB', '#0F1A14']],
-    ['B. Terminal', 'Ink tile with mint cells, the same in both modes. Reads as a screen at a glance.', ['#191B18', '#7FDCAB'], ['#191B18', '#7FDCAB']],
+    ['A. Accent tile', 'Deep green tile, stone cells; mint tile, dark cells in dark mode.', ['#0E6A4B', '#F2F1EC'], ['#7FDCAB', '#0F1A14']],
+    ['B. Terminal (current, chosen 16 November 2026)', 'Ink tile with mint cells, the same in both modes. Reads as a screen at a glance.', ['#191B18', '#7FDCAB'], ['#191B18', '#7FDCAB']],
     ['C. Tonal green', 'Deep green tile with mint cells. One colour family, no white.', ['#0E6A4B', '#7FDCAB'], ['#0E6A4B', '#7FDCAB']],
     ['D. Mint', 'Mint tile with deep green cells in both modes. Brightest in a dark tab bar.', ['#7FDCAB', '#0E6A4B'], ['#7FDCAB', '#0E6A4B']],
     ['E. Stone', 'Stone tile with green cells; ink tile with mint cells in dark mode. Quietest.', ['#E8E6DF', '#0E6A4B'], ['#1D201C', '#7FDCAB']],

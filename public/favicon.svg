@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <style>
-    .t { fill: #0E6A4B; } .c { fill: #F2F1EC; }
-    @media (prefers-color-scheme: dark) { .t { fill: #7FDCAB; } .c { fill: #0F1A14; } }
-  </style>
-  <rect class="t" width="64" height="64" rx="12"/>
-  <g class="c">
+  <!-- Favicon option B, "Terminal": ink tile, mint cells, the same in light and dark.
+       Alternatives: .agents/portfolio-v2/preview/favicons.html -->
+  <rect width="64" height="64" rx="12" fill="#191B18"/>
+  <g fill="#7FDCAB">
     <rect x="8" y="18" width="8" height="8" rx="1.6"/>
     <rect x="18" y="28" width="8" height="8" rx="1.6"/>
     <rect x="28" y="38" width="8" height="8" rx="1.6"/>

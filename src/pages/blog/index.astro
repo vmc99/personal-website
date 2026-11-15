@@ -95,7 +95,11 @@ const allTopics = [...new Set(published.flatMap((p) => p.data.topics))];
   .lead-story .dek { font-size: var(--step-lead); line-height: 1.35; max-width: 34ch; }
   .ls-foot { margin-top: auto; }
   .lead-story :global(.ls-cover) { max-width: 360px; width: 100%; justify-self: end; }
-  @media (max-width: 899px) { .lead-story :global(.ls-cover) { max-width: 160px; justify-self: start; gap: 4px; } }
+  /* On narrower screens the same 42 cells run as a 14 by 3 strip across the field, so the cover
+     fills the width instead of leaving a small block with empty space beside it. */
+  @media (max-width: 899px) {
+    .lead-story :global(.ls-cover) { max-width: none; justify-self: stretch; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+  }
 
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
   .band { padding-bottom: var(--space-6); }
