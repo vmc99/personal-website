@@ -23,6 +23,10 @@
     --field-plum:   light-dark(#E3D2E6, #39283E);
     --t1: color-mix(in oklab, var(--accent) 38%, var(--raised));
     --t2: color-mix(in oklab, var(--accent) 68%, var(--raised));
+    /* An idle cell: one translucent colour that comes out as --raised on --ground in both
+       themes (within 1 of 255 per channel). Because it is the same in light and dark, a theme
+       change leaves the cells alone: they simply show their surface fading underneath. */
+    --cell-idle: rgb(126 126 106 / 0.094);
 
     /* Generic: type */
     --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;

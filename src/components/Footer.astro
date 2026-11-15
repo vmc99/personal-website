@@ -69,7 +69,7 @@ import { site, social } from '../site';
   .foot-text { display: grid; gap: var(--space-4); }
   .foot-title { font: 400 var(--step-head)/1.02 var(--font-serif); letter-spacing: -0.02em; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 0 0.5em; }
-  .site-foot a { color: var(--ink); }
+  .site-foot a { color: inherit; }
   .site-foot a:hover { color: var(--accent); }
   .foot-small { font-size: var(--step-small); color: var(--muted); }
   .foot-small a { color: inherit; }
@@ -91,7 +91,7 @@ import { site, social } from '../site';
       margin-right: calc(-1 * (var(--gutter) + max(0px, (100vw - var(--page)) / 2)));
     }
   }
-  .ff :global(i) { display: block; border-radius: var(--radius); background: var(--raised); }
+  .ff :global(i) { display: block; border-radius: var(--radius); background: var(--cell-idle); }
   .ff :global(i.tw) { background: var(--t1); }
   @media (prefers-reduced-motion: no-preference) {
     .ff :global(i) { transition: background-color 1.6s ease-in-out; }

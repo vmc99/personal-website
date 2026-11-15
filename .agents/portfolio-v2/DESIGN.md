@@ -49,7 +49,7 @@ Implement each token once with `light-dark()` and let `color-scheme` choose. No 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `--ground` | `#F2F1EC` | `#141613` | Page background |
-| `--raised` | `#E8E6DF` | `#1D201C` | Chips, inline code, empty cells |
+| `--raised` | `#E8E6DF` | `#1D201C` | Chips, inline code. Empty cells look like this too, but are drawn with `--cell-idle` (see Themes). |
 | `--sunken` | `#DEDCD3` | `#0F110E` | Code blocks |
 | `--ink` | `#191B18` | `#E9E7E0` | Text |
 | `--muted` | `#575A54` | `#A4A79F` | Secondary text, captions, dates |
@@ -205,7 +205,7 @@ Moving to Cloudflare or Vercel later needs no code change. It would only be wort
 - Safari can clear script-written storage after seven days without a visit, so there an explicit choice may revert to System. Accepted.
 - Listen for the `storage` event so an open tab follows a change made in another tab.
 - Point Expressive Code's theme selector at `data-theme` so code follows the switch.
-- Switching works as in the preview: the page, header, colour fields, footer, theme button and cells fade their colours over 0.45s, and text inside them follows; links, grey secondary text and code colours switch at once; the button label swaps at once. Instant under reduced motion. Settled 15 November 2026 after three detours, each worse: a view-transition cross-fade (broke when zoomed, needed special cases), a fade on every element (nested text trailed behind in Safari), and animating the colour tokens (Chrome restyled the whole page every frame: about 9 frames in 0.6s instead of 36). Keep the list short.
+- Switching: the page, colour fields, footer and theme button fade their background and text colour over 0.45s. Everything else follows without a fade of its own: the header takes the page's background and text colour, text takes its surface's colour, and empty cells are `--cell-idle`, one translucent colour (`rgb(126 126 106 / 0.094)`) that comes out as `--raised` on `--ground` in both themes, so the cells simply show their surface fading underneath. Links, grey secondary text and code colours switch at once; the button label swaps at once. Instant under reduced motion. Settled 15 November 2026. Three detours came first, each worse: a view-transition cross-fade (broke when zoomed, needed special cases), a fade on every element (nested text trailed behind in Safari), and animating the colour tokens (Chrome restyled the whole page every frame). The preview's own version, which the site then copied, had two faults that only showed in Chrome: about 1,200 owl-field cells each ran their own fade and stalled the page for 50 to 100ms when they finished, and the header's separate fade ran a frame ahead of the page while its name and links jumped to the new colour at once. The preview pages still work that way; the site is the reference for this. Keep the list of fading surfaces short.
 
 ## Inputs from Vamsi
 

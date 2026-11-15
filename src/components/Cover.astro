@@ -22,9 +22,9 @@ const level = (i: number) => {
 
 <style>
   .cover { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-content: end; }
-  i { aspect-ratio: 1; border-radius: var(--radius); background: color-mix(in oklab, var(--ink) 9%, transparent); }
-  .l1 { background: color-mix(in oklab, var(--ink) 26%, transparent); }
-  .l2 { background: color-mix(in oklab, var(--ink) 52%, transparent); }
-  .l3 { background: var(--ink); }
-  @media (prefers-reduced-motion: no-preference) { i { transition: background-color .45s ease-out; } }
+  /* Shades of the field's text colour, so on a theme change they follow the field. */
+  i { aspect-ratio: 1; border-radius: var(--radius); background: color-mix(in oklab, currentColor 9%, transparent); }
+  .l1 { background: color-mix(in oklab, currentColor 26%, transparent); }
+  .l2 { background: color-mix(in oklab, currentColor 52%, transparent); }
+  .l3 { background: currentColor; }
 </style>

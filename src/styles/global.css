@@ -79,10 +79,13 @@
   @view-transition { navigation: none; }
 }
 
-/* Theme change, as in the preview: the big surfaces fade their colours over 0.45s; everything
-   inside them follows. Small coloured text (links, captions) switches at once. Kept to a short
-   list on purpose: fading every element, or animating the tokens, made Chrome restyle the whole
-   page every frame. */
+/* Theme change: the surfaces fade their background and text colour over 0.45s (here: the page
+   and the colour fields; the footer and the theme button in their components). Everything else
+   follows without a fade of its own: the header takes the page's background, text takes its
+   surface's colour, idle cells are one translucent colour in both themes (--cell-idle). Links,
+   grey text and code switch at once.
+   Do not make anything inside a surface fade separately: 1,200 cells each fading stalled Chrome
+   for 50-100ms, and a separate header fade ran ahead of the page. */
 @media (prefers-reduced-motion: no-preference) {
   body, .field { transition: background-color .45s ease-out, color .45s ease-out; }
 }

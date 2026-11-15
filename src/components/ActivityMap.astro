@@ -126,7 +126,7 @@ const count = shown.length;
     display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto);
     grid-auto-columns: 1fr; gap: clamp(2px, 0.3vw, 4px);
   }
-  .heat :is(i, a) { aspect-ratio: 1; border-radius: 2px; background: var(--raised); display: block; }
+  .heat :is(i, a) { aspect-ratio: 1; border-radius: 2px; background: var(--cell-idle); display: block; }
   .heat i.future { background: transparent; }
   .heat a.on { background: var(--accent); }
   .heat a.on:hover { background: var(--accent-hover); }
