@@ -1,0 +1,21 @@
+---
+// Who is writing, with a way back to the portfolio. Someone arriving from a search result
+// has never seen the portfolio, so the blog landing and every article carry this.
+import Mark from './Mark.astro';
+---
+<section class="author" aria-label="About the author">
+  <Mark kind="v" class="author-mark" />
+  <p><strong>Written by Vamsi Mukkamala</strong>, a software engineer at AECOM working on AI for engineering. The portfolio has the projects behind these notes.</p>
+  <a class="btn" href="/">See the portfolio</a>
+</section>
+
+<style>
+  .author {
+    display: grid; gap: var(--space-3) var(--space-5); align-items: center;
+    background: var(--raised); border-radius: var(--radius); padding: clamp(24px, 4vw, 40px);
+  }
+  @media (min-width: 760px) { .author { grid-template-columns: auto 1fr auto; } }
+  @media (prefers-reduced-motion: no-preference) { .author { transition: background-color .45s ease-out; } }
+  .author :global(.author-mark) { height: 40px; }
+  p { max-width: 56ch; }
+</style>

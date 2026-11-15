@@ -1,23 +1,55 @@
-/* Article layout and long-form prose. The blog reads in the serif. */
+/* Article layout and long-form prose. The blog reads in the serif.
+   Columns: prose in `col` (42rem); code, figures, artwork and the end matter break out to `wide`
+   (58rem); the opening colour field spans the page width (technical) or the full window (feature). */
 @layer prose {
   .article {
     --col: min(var(--column), 100% - 2 * var(--gutter));
     --wide: min(var(--breakout), 100% - 2 * var(--gutter));
+    --page-w: min(var(--page) - 2 * var(--gutter), 100% - 2 * var(--gutter));
     display: grid;
     grid-template-columns: [full-start] 1fr [wide-start] calc((var(--wide) - var(--col)) / 2) [col-start] var(--col) [col-end] calc((var(--wide) - var(--col)) / 2) [wide-end] 1fr [full-end];
     row-gap: var(--space-5);
-    padding-top: var(--space-6);
+    padding-top: var(--space-4);
   }
   .article > * { grid-column: col; }
   .article > .breakout { grid-column: wide; }
 
-  .article-head { display: grid; gap: var(--space-3); }
-  .article-head .meta a { color: inherit; }
-  .dek { font: italic 400 var(--step-lead)/1.35 var(--font-serif); color: var(--muted); }
+  /* ---------- The opening colour field ----------
+     The post's topic colour, like the lead story on the blog landing, which becomes this block when
+     you open the post. Its text lines up with the wide edge that code and figures break out to. */
+  .article > .post-hero {
+    grid-column: full; justify-self: center; width: var(--page-w);
+    border-radius: var(--radius); color: var(--ink);
+    padding: clamp(28px, 5vw, 64px) clamp(24px, 4vw, 48px);
+  }
+  .post-hero-in {
+    max-width: var(--breakout); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5);
+  }
+  @media (min-width: 900px) {
+    .post-hero-in { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); align-items: stretch; min-height: 380px; }
+    .post-hero.has-art .post-hero-in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  }
+  .ph-text { display: flex; flex-direction: column; gap: var(--space-3); }
+  .post-hero .meta a { color: inherit; }
+  .post-hero h1 {
+    font: 400 clamp(2.5rem, 1.4rem + 4.2vw, 4.75rem)/1 var(--font-serif);
+    letter-spacing: -0.025em; text-wrap: balance; max-width: 16ch;
+  }
+  .ph-dek { font-size: var(--step-lead); line-height: 1.35; max-width: 36ch; text-wrap: pretty; }
+  .ph-foot { margin-top: auto; padding-top: var(--space-3); }
+  .post-hero .ph-cover { align-self: end; justify-self: end; width: 100%; max-width: 260px; }
 
-  .cover img { width: 100%; border-radius: var(--radius); }
+  /* Artwork sits across the field's bottom edge: the field grows by the overlap, the figure is
+     pulled up by the same amount (plus the row gap). */
+  .post-hero.has-art { --overlap: clamp(56px, 9vw, 140px); padding-bottom: calc(clamp(28px, 5vw, 64px) + var(--overlap)); }
+  .article > .post-art { margin-top: calc(-1 * (var(--overlap, 0px) + var(--space-5))); position: relative; }
+  .post-hero.has-art + .post-art { --overlap: clamp(56px, 9vw, 140px); }
+  .post-art img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--radius); background: var(--sunken); }
+  @media (max-width: 640px) { .post-art img { aspect-ratio: 4 / 3; } }
   figcaption { font-size: var(--step-small); color: var(--muted); margin-top: var(--space-2); }
 
+  /* ---------- Prose ---------- */
   .prose {
     font: 400 var(--step-prose)/1.68 var(--font-serif);
     font-optical-sizing: auto;
@@ -30,7 +62,8 @@
   .prose ul, .prose ol { padding-left: 1.3em; }
   .prose li + li { margin-top: 0.35em; }
   .prose blockquote { border-left: 3px solid var(--accent); padding-left: 1em; color: var(--muted); }
-  .prose hr { border: 0; border-top: 1px solid var(--line); margin-block: 2em; }
+  .prose hr { border: 0; margin-block: 2.4em; text-align: center; color: var(--muted); }
+  .prose hr::after { content: '· · ·'; letter-spacing: 0.4em; }
   .prose :not(pre) > code {
     font: 0.84em/1 var(--font-mono); background: var(--raised);
     padding: 0.15em 0.35em; border-radius: var(--radius);
@@ -39,32 +72,9 @@
   .prose table { border-collapse: collapse; font: var(--step-small)/1.4 var(--font-sans); display: block; overflow-x: auto; }
   .prose th, .prose td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); }
 
-  /* Code blocks break out of the reading column on wide screens. */
+  /* Code blocks and figures break out of the reading column on wide screens. */
   @media (min-width: 1040px) {
-    .prose .expressive-code { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
-  }
-
-  /* Body row: prose in the column; the table of contents above it, or in the left margin from 1120px. */
-  .article-body {
-    grid-column: full; display: grid; grid-template-columns: subgrid; row-gap: var(--space-4);
-  }
-  .article-body > * { grid-column: col; }
-  @media (min-width: 1120px) {
-    .article-body > .toc {
-      grid-column: full-start / col-start; grid-row: 1; justify-self: end;
-      width: min(13rem, 100%); margin-right: var(--space-6);
-      position: sticky; top: 96px; align-self: start;
-    }
-    .article-body > .prose { grid-row: 1; }
-  }
-  .toc { font-size: var(--step-small); }
-  .toc summary { cursor: pointer; color: var(--muted); font-weight: 500; padding-block: 4px; }
-  .toc ol { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: grid; gap: 6px; }
-  .toc li.sub { padding-left: var(--space-3); }
-  .toc a { color: var(--ink); text-decoration: none; }
-  .toc a:hover { color: var(--accent); }
-  @media (max-width: 1119px) {
-    .toc { background: var(--raised); border-radius: var(--radius); padding: 10px 14px; }
+    .prose :is(.expressive-code, figure) { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
   }
 
   .prose :is(h2, h3) { scroll-margin-top: 88px; }
@@ -84,14 +94,80 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 
-  .article-foot { padding-top: var(--space-5); border-top: 1px solid var(--line); display: grid; gap: var(--space-5); }
-  .byline { display: grid; gap: var(--space-2); justify-items: start; }
+  /* ---------- Body row: series, contents, prose ----------
+     From 1360px the contents sit in the left margin, outside the wide edge so a code block that
+     breaks out never runs under them. Below that they sit above the article, collapsed. */
+  .article-body {
+    grid-column: full; display: grid; grid-template-columns: subgrid; row-gap: var(--space-4);
+  }
+  .article-body > * { grid-column: col; }
+  @media (min-width: 1360px) {
+    .article-body > .toc {
+      grid-column: full-start / wide-start; grid-row: 1 / span 3; justify-self: end;
+      width: 11rem; margin-right: var(--space-4);
+      position: sticky; top: 96px; align-self: start;
+    }
+  }
+  .toc { font-size: var(--step-small); }
+  .toc summary { cursor: pointer; color: var(--muted); font-weight: 500; padding-block: 4px; }
+  .toc ol { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: grid; gap: 6px; }
+  .toc li.sub { padding-left: var(--space-3); }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  @media (max-width: 1359px) {
+    .toc { background: var(--raised); border-radius: var(--radius); padding: 10px 14px; }
+  }
+
+  .series { background: var(--raised); border-radius: var(--radius); padding: 14px 18px; font-size: var(--step-small); }
+  /* Raised boxes are surfaces too: they fade with the page on a theme change. */
+  @media (prefers-reduced-motion: no-preference) { .series, .toc { transition: background-color .45s ease-out; } }
+  .series ol { margin: var(--space-2) 0 0; padding-left: 1.4em; display: grid; gap: 4px; }
+  .series a { color: var(--ink); }
+  .series [aria-current] { font-weight: 600; }
+
+  /* ---------- End matter ---------- */
+  .article-foot { margin-top: var(--space-6); display: grid; gap: var(--space-5); }
+  .foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); font-size: var(--step-small); }
   .copy-link {
     font: 500 var(--step-small)/1 var(--font-sans); color: var(--ink);
     background: var(--raised); border: 0; border-radius: 999px; padding: 9px 14px; cursor: pointer;
   }
-  .related h2 { font: 600 var(--step-small)/1.3 var(--font-sans); color: var(--muted); margin-bottom: var(--space-2); }
-  .related ul { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
-  .related a { font: 400 var(--step-lead)/1.25 var(--font-serif); color: var(--ink); text-decoration: none; }
-  .related a:hover { color: var(--accent); }
+  .next-part { gap: var(--space-2); padding: clamp(20px, 3vw, 32px); }
+  .np-title { font: 400 clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)/1.1 var(--font-serif); letter-spacing: -0.015em; }
+  .related h2 { font: 400 var(--step-head)/1.04 var(--font-serif); letter-spacing: -0.02em; margin-bottom: var(--space-2); }
+
+  /* ---------- Image zoom ---------- */
+  .zoomable { cursor: zoom-in; }
+  dialog.zoom {
+    max-width: none; max-height: none; width: 100vw; height: 100dvh; margin: 0; padding: 0; border: 0;
+    background: transparent; cursor: zoom-out; display: none; place-items: center;
+  }
+  dialog.zoom[open] { display: grid; }
+  dialog.zoom::backdrop { background: color-mix(in oklab, var(--ground) 92%, transparent); }
+  dialog.zoom img { max-width: 94vw; max-height: 92dvh; width: auto; height: auto; object-fit: contain; border-radius: var(--radius); }
+
+  /* ---------- Feature story (layout: feature) ----------
+     The field runs edge to edge with a display-size title; section openers and pull quotes are
+     larger. Same components, no separate content system. */
+  .article.feature { padding-top: 0; }
+  .article.feature > .post-hero { width: 100%; border-radius: 0; padding-block: clamp(48px, 9vw, 120px); }
+  @media (min-width: 900px) { .feature .post-hero-in { min-height: 520px; } }
+  .feature .post-hero h1 { font-size: var(--step-display); line-height: 0.98; letter-spacing: -0.03em; max-width: 14ch; }
+  .feature .prose > p:first-child::first-line { font-variant-caps: all-small-caps; }
+  .feature .prose h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.05; margin-top: 2.4em; }
+  .feature .prose blockquote {
+    border: 0; padding: 0; color: var(--ink);
+    font: 400 clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem)/1.25 var(--font-serif); letter-spacing: -0.01em;
+    margin-block: 1.6em;
+  }
+  .feature .prose blockquote::before { content: ''; display: block; width: 48px; height: 4px; border-radius: 2px; background: var(--accent); margin-bottom: var(--space-3); }
+  @media (min-width: 1040px) {
+    .feature .prose blockquote { margin-inline: calc((var(--column) - var(--breakout)) / 2) 0; }
+  }
+}
+
+/* Outside the layer on purpose: the Cover component's own (unlayered) grid would otherwise win.
+   On narrower screens the 42 cover cells run as a 14 by 3 strip across the field. */
+@media (max-width: 899px) {
+  .post-hero .cover.ph-cover { max-width: none; justify-self: stretch; grid-template-columns: repeat(14, 1fr); gap: 4px; }
 }

@@ -1,10 +1,20 @@
 ---
-// Technical article. Topic, date, read time; title; dek; the 42rem column with a 58rem breakout;
-// a table of contents in the left margin from 1120px, collapsible above the article below that;
-// ends with the author note and up to three related posts. See BLOG.md.
+// Article page, in two layouts chosen by the post's `layout` field.
+// Both open with the post's colour field: its topic colour, the meta line, a large serif title,
+// the dek, and either the generated cell cover or, when the post has artwork, the image set
+// across the field's bottom edge. It is the same block as the lead story on the blog landing,
+// so one becomes the other on navigation. The title aligns with the wide (58rem) edge that
+// code and figures break out to; prose runs in the 42rem column inside it.
+//   technical: the field at page width.
+//   feature:   the field edge to edge, a display-size title, larger section openers, pull quotes.
+// Then: series box (if the post is in one), contents, prose, and the end matter: copy link,
+// next in series, author band, related posts. See BLOG.md.
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import PostRows from '../../components/PostRows.astro';
+import AuthorBand from '../../components/AuthorBand.astro';
 import { getPosts, readMinutes, formatDate, isoDate, type Post } from '../../lib/posts';
 import { site, topic } from '../../site';
 import '../../styles/prose.css';
@@ -16,11 +26,18 @@ export async function getStaticPaths() {
 
 const { post, all } = Astro.props as { post: Post; all: Post[] };
 const { Content, headings } = await render(post);
-const { title, description, publishedAt, updatedAt, topics, cover } = post.data;
+const { title, description, publishedAt, updatedAt, topics, cover, layout, series } = post.data;
 const url = new URL(`/blog/${post.id}/`, site.url).href;
-const mainTopic = topics[0] ? { slug: topics[0], ...topic(topics[0]) } : null;
+const mainTopic = { slug: topics[0] ?? '', ...topic(topics[0] ?? '') };
 // The footnotes heading is visually hidden; leave it out of the contents.
 const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+
+// Series: the published posts sharing this post's `series`, oldest first. Shown from two parts up.
+const parts = series
+  ? all.filter((p) => p.data.series === series && (!p.data.draft || p.id === post.id)).sort((a, b) => a.data.publishedAt.valueOf() - b.data.publishedAt.valueOf())
+  : [];
+const partNo = parts.findIndex((p) => p.id === post.id);
+const nextPart = parts[partNo + 1];
 
 // Related: posts named in relatedPosts first, then those sharing the most topics, newest first.
 const named = post.data.relatedPosts
@@ -46,26 +63,44 @@ const jsonLd = {
 ---
 <Base title={`${title} · ${site.blog.name}`} description={description} half="blog" type="article" image={`/og/${post.id}.png`}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <article class="article" data-pagefind-body>
-    <header class="article-head">
-      <p class="meta" data-pagefind-ignore>
-        {mainTopic && <><a href={`/blog/topics/${mainTopic.slug}/`}>{mainTopic.label}</a> · </>}
-        <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>
-        {' · '}<span>{readMinutes(post.body)} min read (estimate)</span>
-        {post.data.draft && <> · <strong>Draft</strong></>}
-      </p>
-      <h1 class="heading" style={`view-transition-name: post-${post.id}`}>{title}</h1>
-      <p class="dek">{description}</p>
+  <article class:list={['article', layout]} data-pagefind-body>
+    <header class:list={['post-hero', `f-${mainTopic.field}`, { 'has-art': !!cover }]} style={`view-transition-name: post-field-${post.id}`}>
+      <div class="post-hero-in">
+        <div class="ph-text">
+          <p class="meta" data-pagefind-ignore>
+            {mainTopic.slug && <><a href={`/blog/topics/${mainTopic.slug}/`}>{mainTopic.label}</a> · </>}
+            <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>
+            {post.data.draft && <> · <strong>Draft</strong></>}
+          </p>
+          <h1 style={`view-transition-name: post-${post.id}`}>{title}</h1>
+          <p class="ph-dek">{description}</p>
+          <p class="meta ph-foot" data-pagefind-ignore>
+            By <a href="/">{site.author}</a> · {readMinutes(post.body)} min read (estimate)
+            {updatedAt && <> · Updated <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt)}</time></>}
+          </p>
+        </div>
+        {!cover && <Cover slug={post.id} class="ph-cover" />}
+      </div>
     </header>
 
     {cover && (
-      <figure class="cover breakout">
-        <Image src={cover.src} alt={cover.alt} widths={[640, 960, 1280, 1856]} sizes="(min-width: 1000px) 58rem, 100vw" loading="eager" fetchpriority="high" />
+      <figure class="post-art breakout">
+        <Image src={cover.src} alt={cover.alt} widths={[640, 960, 1280, 1856]} sizes="(min-width: 1000px) 58rem, 100vw" loading="eager" fetchpriority="high" data-zoom />
         {cover.caption && <figcaption>{cover.caption}</figcaption>}
       </figure>
     )}
 
     <div class="article-body">
+      {parts.length >= 2 && (
+        <nav class="series" aria-label={`Series: ${series}`} data-pagefind-ignore>
+          <p><strong>{series}</strong>, part {partNo + 1} of {parts.length}</p>
+          <ol>
+            {parts.map((p) => (
+              <li>{p.id === post.id ? <span aria-current="page">{p.data.title}</span> : <a href={`/blog/${p.id}/`}>{p.data.title}</a>}</li>
+            ))}
+          </ol>
+        </nav>
+      )}
       {toc.length >= 2 && (
         <nav class="toc" aria-labelledby="toc-h" data-pagefind-ignore>
           <details open>
@@ -83,24 +118,28 @@ const jsonLd = {
       </div>
     </div>
 
-    <footer class="article-foot" data-pagefind-ignore>
-      <div class="byline">
-        <p>Written by <a href="/">{site.author}</a>, a software engineer at AECOM working on AI for engineering.</p>
-        {updatedAt && <p class="meta">Updated <time datetime={isoDate(updatedAt)}>{formatDate(updatedAt)}</time>.</p>}
+    <footer class="article-foot breakout" data-pagefind-ignore>
+      <div class="foot-actions">
         <button class="copy-link" type="button" data-copy={url} hidden>Copy link</button>
+        <a href="/blog/">All posts</a>
       </div>
+      {nextPart && (
+        <a class={`field f-${topic(nextPart.data.topics[0] ?? '').field} next-part`} href={`/blog/${nextPart.id}/`}>
+          <span class="meta">Next in {series}</span>
+          <span class="np-title">{nextPart.data.title}</span>
+        </a>
+      )}
+      <AuthorBand />
       {related.length > 0 && (
         <section class="related" aria-labelledby="related-h">
-          <h2 id="related-h">Related</h2>
-          <ul>
-            {related.map((p) => (
-              <li><a href={`/blog/${p.id}/`}>{p.data.title}</a> <span class="meta">{formatDate(p.data.publishedAt)}</span></li>
-            ))}
-          </ul>
+          <h2 id="related-h">Keep reading</h2>
+          <PostRows posts={related} transition={false} />
         </section>
       )}
     </footer>
   </article>
+
+  <dialog class="zoom" aria-label="Image, enlarged"><img alt="" /></dialog>
 </Base>
 
 <script>
@@ -114,9 +153,9 @@ const jsonLd = {
     h.append(a);
   }
 
-  // The table of contents starts closed on narrow screens.
+  // The table of contents starts closed where it sits above the article.
   const details = document.querySelector<HTMLDetailsElement>('.toc details');
-  if (details && !matchMedia('(min-width: 1120px)').matches) details.open = false;
+  if (details && !matchMedia('(min-width: 1360px)').matches) details.open = false;
 
   // Copy link, with feedback in the button itself.
   const btn = document.querySelector<HTMLButtonElement>('[data-copy]');
@@ -132,4 +171,30 @@ const jsonLd = {
       setTimeout(() => (btn.textContent = 'Copy link'), 2000);
     });
   }
+
+  // Image zoom: an image shown smaller than its file opens at full size. Click, Enter or Space;
+  // click again or Escape to close.
+  const zoom = document.querySelector<HTMLDialogElement>('dialog.zoom')!;
+  const big = zoom.querySelector('img')!;
+  for (const img of document.querySelectorAll<HTMLImageElement>('.prose img, img[data-zoom]')) {
+    const ready = () => {
+      if (img.naturalWidth <= img.clientWidth * 1.15) return; // nothing more to see
+      img.classList.add('zoomable');
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', `${img.alt || 'Image'} (enlarge)`);
+      const open = () => {
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        zoom.showModal();
+      };
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    };
+    if (img.complete) ready();
+    else img.addEventListener('load', ready, { once: true });
+  }
+  zoom.addEventListener('click', () => zoom.close());
 </script>

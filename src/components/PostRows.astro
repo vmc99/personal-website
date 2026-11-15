@@ -1,0 +1,40 @@
+---
+// The log: one row per post with date, title, one-line summary and read time.
+// Used on the blog landing, topic pages and under articles.
+import type { Post } from '../lib/posts';
+import { readMinutes, formatDate, isoDate } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  level?: 'h3' | 'h4';
+  transition?: boolean; // name each title so it carries into its article
+}
+const { posts, level: H = 'h3', transition = true } = Astro.props;
+---
+<ol class="posts">
+  {posts.map((p) => (
+    <li>
+      <time datetime={isoDate(p.data.publishedAt)}>{formatDate(p.data.publishedAt)}</time>
+      <div>
+        <H class="t" style={transition ? `view-transition-name: post-${p.id}` : undefined}><a href={`/blog/${p.id}/`}>{p.data.title}</a></H>
+        <p>{p.data.description}</p>
+      </div>
+      <span class="rt">{p.data.draft ? 'Draft · ' : ''}{readMinutes(p.body)} min</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .posts { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; gap: var(--space-1) var(--space-4); padding-block: var(--space-4); }
+  li + li { border-top: 1px solid var(--line); }
+  @media (min-width: 760px) {
+    li { grid-template-columns: 9.5rem 1fr 6rem; align-items: baseline; }
+    .rt { text-align: right; }
+  }
+  time, .rt { font-size: var(--step-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .t { font: 400 clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem)/1.2 var(--font-serif); letter-spacing: -0.01em; }
+  .t a { color: var(--ink); text-decoration: none; }
+  .t a:hover { color: var(--accent); }
+  p { color: var(--muted); max-width: 60ch; margin-top: 4px; }
+</style>

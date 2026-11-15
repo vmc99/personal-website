@@ -102,16 +102,19 @@ Article prose is the one extra setting: Newsreader at `clamp(1.1875rem, 1.1rem +
 
 ### Components to build once
 
-Sticky header with the mark and four links (Work, About, Blog, Contact) that condenses on scroll, theme switch, cell grid (logo, hero, heatmap, generated cover), colour field block, button, chip, post row, code block frame, figure with caption, footnotes, inverse contact footer.
+Sticky header with the mark and five links (About, Work, Blog, Contact, Résumé) that condenses on scroll; below 760px the links open from a menu button as a panel under the header while the theme button stays out (without JavaScript the links wrap onto a second row); theme switch, cell grid (logo, hero, heatmap, generated cover), colour field block, button, chip, post row, code block frame, figure with caption, footnotes, inverse contact footer.
 
 ## Portfolio page structure
 
-1. **Hero.** Headline from Vamsi's own line: "I design, build and automate things." A supporting sentence with name, role, location and the most recent work. Two actions: selected work, email. The owl in the cell field (see below). Drop the 1.1–1.4MB VR statue image and replace the old loading animation with the short intro described below.
-2. **Selected work.** Two colour fields: Anti-Pattern Resolutor and Chameleon. A third only if it has real media; the Zoom bot is the better candidate than Pixely because it is an automation story with stated adoption. Each links to a case study at `/work/<slug>/`.
-3. **Experience.** Short entries. Keep employer, client and university relationships exact ("Accenture, client: Cigna"; "IBM Research with UCL").
-4. **About.** Three or four sentences and capabilities written as prose grouped by what the projects demonstrate. No logo wall.
-5. **Writing.** Two or three real posts, linking to `/blog/`. Omit the section until two real posts exist.
-6. **Contact.** The inverse band: email, résumé, GitHub, LinkedIn.
+Restructured 16 November 2026 at Vamsi's request: About straight after the hero, and section headings in his own first-person wording from the old site rather than résumé labels.
+
+1. **Hero.** Headline from Vamsi's own line: "I design, build and automate things." A supporting sentence with name, role and the most recent work. Two actions: the work, email. The owl in the cell field (see below).
+2. **About me.** Heading beside the text on wide screens (the hero's 5:7 split). A larger serif opening paragraph, then two short columns: background, and what he works in day to day (written as prose, no logo wall), plus films, games and Valorant. Résumé and email links.
+3. **Things I've built.** The two colour fields, Anti-Pattern Resolutor and Chameleon, each linking to its case study at `/work/<slug>/`. Then "And some smaller ones": the other projects as rows with a one-line description and their stack.
+4. **Where I've worked.** One row per place: name in the serif, role, dates and place, and beside it a strip of cells on a shared time axis from 2018, one cell per quarter, filled while he was there, with a one-line note under it. Keep employer, client and university relationships exact ("Accenture, client: Cigna"; "IBM Research with UCL").
+5. **Where I've studied.** The same rows and axis, in the lighter tonal green, so the two sections line up.
+6. **What I've been writing.** Two or three real posts, linking to `/blog/`. Omitted until two real posts exist.
+7. **Contact.** The inverse band: email, résumé, GitHub, LinkedIn.
 
 ### Hero, mark, header, footer, intro and blog landing: decided (updated 14 November 2026)
 
