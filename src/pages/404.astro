@@ -1,13 +1,192 @@
 ---
+// The 404 page, in the home hero's layout: a display heading, then the text beside a field of
+// cells with "404" drawn in it. The digits print in left to right, then three cells drop out of
+// the 0 and tumble to the floor of the field: part of the page fell out. Moving the pointer over
+// the field lights the cells around it, like a torch looking for the page. With JavaScript the
+// text names the address that was asked for and, when it is close to a real page (a typo, an
+// old link), offers that page. Static under reduced motion; complete without JavaScript.
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { getPosts, allTags } from '../lib/posts';
+import { site, topic } from '../site';
+
+// Every page a mistyped address might have meant, for "Did you mean".
+const posts = (await getPosts()).filter((p) => !p.data.draft);
+const projects = await getCollection('projects');
+const pages = [
+  { url: '/', title: `${site.author}, portfolio` },
+  { url: '/blog/', title: site.blog.name },
+  { url: '/blog/tags/', title: 'Topics and tags' },
+  { url: '/privacy-policy/', title: 'Privacy policy' },
+  { url: '/static/resume.pdf', title: 'Résumé (PDF)' },
+  ...posts.map((p) => ({ url: `/blog/${p.id}/`, title: p.data.title })),
+  ...projects.map((p) => ({ url: `/work/${p.id}/`, title: p.data.title })),
+  ...[...new Set(posts.flatMap((p) => p.data.topics))].map((t) => ({ url: `/blog/topics/${t}/`, title: topic(t).label })),
+  ...allTags(posts).map((t) => ({ url: `/blog/tags/${t.slug}/`, title: `Tagged ${t.label}` })),
+];
+
+// The field: 23 by 11 cells. "404" in a 5 by 7 cell face, two columns apart, from column 2, row 1.
+const COLS = 23, ROWS = 11, FLOOR = ROWS - 1;
+const FOUR = ['...X.', '..XX.', '.X.X.', 'X..X.', 'XXXXX', '...X.', '...X.'];
+const ZERO = ['.XXX.', 'X...X', 'X...X', 'X...X', 'X...X', 'X...X', '.XXX.'];
+const digits = [FOUR, ZERO, FOUR];
+const lit = new Map<number, number>(); // cell index -> column, for the print-in order
+digits.forEach((d, n) => d.forEach((row, r) => [...row].forEach((ch, c) => {
+  if (ch === 'X') { const col = 2 + n * 7 + c; lit.set((1 + r) * COLS + col, col); }
+})));
+// The three cells that fall out of the 0 (its lower right curve), and where they land.
+const ox = 2 + 7; // the 0's first column
+const falling = [
+  { from: [ox + 4, 1 + 4], to: [ox + 5, FLOOR], delay: 0 },
+  { from: [ox + 4, 1 + 5], to: [ox + 3, FLOOR], delay: 0.14 },
+  { from: [ox + 3, 1 + 6], to: [ox + 6, FLOOR], delay: 0.28 },
+];
+const holes = new Set(falling.map((f) => f.from[1] * COLS + f.from[0]));
+const landed = new Map(falling.map((f) => [f.to[1] * COLS + f.to[0], f]));
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
+  if (landed.has(i)) {
+    const f = landed.get(i)!;
+    return { cls: 'fell', style: `--dx: ${f.from[0] - f.to[0]}; --dy: ${f.from[1] - f.to[1]}; --d: ${f.delay}s` };
+  }
+  if (lit.has(i) && !holes.has(i)) return { cls: 'on', style: `--i: ${lit.get(i)}` };
+  return { cls: '', style: '' };
+});
 ---
-<Base title="Page not found" description="This page does not exist." half="portfolio">
-  <section class="wrap nf">
-    <h1 class="display">Not found.</h1>
-    <p class="lead">Nothing lives at this address. Try the <a href="/">home page</a> or <a href="/blog/">Terminal Logs</a>.</p>
-  </section>
+<Base title="Page not found" description="There is nothing at this address." half="portfolio" intro={false}>
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="nf"><div class="wrap">
+    <h1 class="display">Nothing logged here.</h1>
+    <div class="nf-row">
+      <div class="nf-text">
+        <p class="lead">There’s no page at <span class="nf-path">this address</span>. It may have moved, or the address has a typo in it.</p>
+        <p class="nf-guess" hidden>Did you mean <a href="/"></a>?</p>
+        <div class="actions">
+          <a class="btn" href="/">Back to the portfolio</a>
+          <a href="/blog/">Read the blog</a>
+        </div>
+      </div>
+      <div class="nf-field" aria-hidden="true" style={`--cols: ${COLS}`}>
+        {cells.map((c) => <i class={c.cls || undefined} style={c.style || undefined}></i>)}
+      </div>
+    </div>
+  </div></section>
+  <script type="application/json" id="nf-pages" set:html={JSON.stringify(pages)} />
 </Base>
 
+<script>
+  // The address that was asked for, and the nearest real page if it is close enough.
+  const path = decodeURI(location.pathname);
+  const shown = document.querySelector<HTMLElement>('.nf-path');
+  if (shown && path !== '/404.html' && path !== '/404/') shown.textContent = path;
+
+  const pages: { url: string; title: string }[] = JSON.parse(document.getElementById('nf-pages')!.textContent!);
+  const norm = (s: string) => s.toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '');
+  const dist = (a: string, b: string) => {
+    const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = d[0]++;
+      for (let j = 1; j <= b.length; j++) {
+        const cur = d[j];
+        d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = cur;
+      }
+    }
+    return d[b.length];
+  };
+  // Three ways to be close: a typo in the whole address; a typo in its last part, judged against
+  // that part's own length; or a shortened last part ("/privacy" for "/privacy-policy").
+  const last = (s: string) => s.split('/').filter(Boolean).pop() ?? '';
+  const asked = norm(path);
+  let best: { url: string; title: string } | null = null, bestD = Infinity;
+  for (const p of pages) {
+    const want = norm(p.url);
+    if (!want) continue; // never suggest the home page; it is already the first action
+    let d = Infinity;
+    const whole = dist(asked, want);
+    if (whole <= Math.max(2, Math.round(want.length * 0.15))) d = whole;
+    const a = last(asked), b = last(want);
+    if (a.length >= 3) {
+      const part = dist(a, b);
+      if (part <= Math.max(1, Math.round(b.length * 0.25))) d = Math.min(d, part + 1);
+      if (a.length >= 4 && b.startsWith(a)) d = Math.min(d, 2);
+    }
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  const guess = document.querySelector<HTMLElement>('.nf-guess');
+  if (guess && best && asked && bestD < Infinity) {
+    const a = guess.querySelector('a')!;
+    a.href = best.url;
+    a.textContent = best.title;
+    guess.hidden = false;
+  }
+
+  // The torch: cells within about two and a half cells of the pointer light up, nearer brighter.
+  const field = document.querySelector<HTMLElement>('.nf-field');
+  if (field && matchMedia('(hover: hover)').matches) {
+    const cols = Number(getComputedStyle(field).getPropertyValue('--cols')) || 23;
+    const kids = [...field.children] as HTMLElement[];
+    let frame = 0, at: [number, number] | null = null;
+    const paint = () => {
+      frame = 0;
+      for (const [i, k] of kids.entries()) {
+        let level = 0;
+        if (at) {
+          const d = Math.hypot((i % cols) - at[0], Math.floor(i / cols) - at[1]);
+          level = d < 1 ? 3 : d < 1.9 ? 2 : d < 2.7 ? 1 : 0;
+        }
+        if (level) k.dataset.t = String(level);
+        else delete k.dataset.t;
+      }
+    };
+    field.addEventListener('pointermove', (e) => {
+      const r = field.getBoundingClientRect();
+      const pitch = r.width / cols;
+      at = [(e.clientX - r.left) / pitch - 0.5, (e.clientY - r.top) / pitch - 0.5];
+      if (!frame) frame = requestAnimationFrame(paint);
+    });
+    field.addEventListener('pointerleave', () => { at = null; if (!frame) frame = requestAnimationFrame(paint); });
+  }
+</script>
+
 <style>
-  .nf { padding-block: var(--space-7); display: grid; gap: var(--space-4); }
+  .nf { padding-block: var(--space-6) var(--space-7); overflow-x: clip; }
+  .nf-row {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6);
+    margin-top: var(--space-5); align-items: center;
+  }
+  @media (min-width: 900px) { .nf-row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  .nf-text { display: grid; gap: var(--space-4); }
+  .nf-path { font-weight: 600; overflow-wrap: anywhere; }
+  .nf-guess { font-size: var(--step-body); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
+
+  /* The field. Idle cells are the page's own translucent cell colour; the digits are accent. */
+  .nf-field {
+    --g: clamp(3px, 0.45vw, 6px);
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--g);
+  }
+  .nf-field i { aspect-ratio: 1; border-radius: var(--radius); background: var(--cell-idle); }
+  .nf-field i.on, .nf-field i.fell { background: var(--accent); }
+  /* The torch, under the pointer. Digits stay as they are. */
+  .nf-field i:not(.on, .fell)[data-t='1'] { background: color-mix(in oklab, var(--t1) 45%, var(--cell-idle)); }
+  .nf-field i:not(.on, .fell)[data-t='2'] { background: var(--t1); }
+  .nf-field i:not(.on, .fell)[data-t='3'] { background: var(--t2); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Print in, a column at a time. */
+    .nf-field i.on { animation: nf-print .18s ease-out both; animation-delay: calc(var(--i) * 28ms); }
+    /* Fall from the 0 to the floor, with a small bounce, once the digits are printed. */
+    .nf-field i.fell {
+      --pitch: calc(100% + var(--g));
+      animation: nf-print .18s ease-out both, nf-fall .7s cubic-bezier(.55, 0, .85, .35) both;
+      animation-delay: calc(9 * 28ms), calc(.95s + var(--d));
+    }
+  }
+  @keyframes nf-print { from { background: var(--cell-idle); transform: scale(.6); } }
+  @keyframes nf-fall {
+    0% { transform: translate(calc(var(--dx) * var(--pitch)), calc(var(--dy) * var(--pitch))); }
+    72% { transform: translate(0, 0); }
+    86% { transform: translate(0, calc(var(--pitch) * -0.28)); }
+    100% { transform: translate(0, 0); }
+  }
 </style>

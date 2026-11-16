@@ -124,6 +124,8 @@ All copy about Vamsi is in the first person, on both halves of the site (16 Nove
 6. **What I've been writing.** Two or three real posts, linking to `/blog/`. Omitted until two real posts exist.
 7. **Contact.** The inverse band: "Email" (to vmuk99@gmail.com, `site.contactEmail`; the hero keeps hello@mvamsi.com), résumé, GitHub, LinkedIn, X (@vamsi_mukkamala, also in the share-card tags), spaced rather than dotted so a wrapped line never starts with a separator.
 
+**404** (16 November 2026). The home hero's layout: "Nothing logged here." as the display heading, then the text beside a 23 by 11 field of cells with "404" drawn in the accent. The digits print in left to right; then three cells drop out of the 0 and tumble to the floor of the field, with a small bounce (part of the page fell out). The pointer lights the cells around it like a torch. The text names the address asked for and, if it is close to a real page (a typo in the address or its last part, or a shortened last part such as `/privacy`), offers it: "Did you mean …?". Actions: back to the portfolio, read the blog. No intro on this page (`intro={false}` on Base; the session's intro is left for the first real page), `noindex`, static under reduced motion, complete without JavaScript.
+
 ### Hero, mark, header, footer, intro and blog landing: decided (updated 14 November 2026)
 
 Rendered in `preview/portfolio-home.html` and `preview/blog-home.html`. Each keeps a small "Preview options" panel: the portfolio's replays the intro and sends the owl to sleep; the blog's replays its intro.

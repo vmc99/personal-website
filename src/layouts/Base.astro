@@ -19,14 +19,15 @@ interface Props {
   half: 'portfolio' | 'blog';
   type?: 'website' | 'article';
   image?: string;
+  intro?: boolean; // false on the 404 page: a broken link should answer at once
 }
-const { title, description, half, type = 'website', image } = Astro.props;
+const { title, description, half, type = 'website', image, intro = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 // Every page has a share image: its own, or its half's default.
 const ogImage = new URL(image ?? (half === 'blog' ? '/og/blog.png' : '/og/home.png'), site.url).href;
 ---
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-no-intro={intro ? undefined : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,6 +40,8 @@ const ogImage = new URL(image ?? (half === 'blog' ? '/og/blog.png' : '/og/home.p
       } catch {}
       try {
         const root = document.documentElement, blog = location.pathname.startsWith('/blog/');
+        // The 404 page skips the intro and leaves the session's intro for the first real page.
+        if (root.hasAttribute('data-no-intro')) throw 0;
         // The intro plays once per session on each half, never under reduced motion.
         const key = blog ? 'intro-blog' : 'intro-portfolio';
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem(key)) {
