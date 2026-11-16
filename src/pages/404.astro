@@ -41,14 +41,13 @@ const falling = [
   { from: [ox + 4, 1 + 5], to: [ox + 3, FLOOR], delay: 0.14 },
   { from: [ox + 3, 1 + 6], to: [ox + 6, FLOOR], delay: 0.28 },
 ];
-const holes = new Set(falling.map((f) => f.from[1] * COLS + f.from[0]));
-const landed = new Map(falling.map((f) => [f.to[1] * COLS + f.to[0], f]));
+// A falling cell starts where it belongs, in the 0, and moves down to the floor. Nothing depends on
+// holding it somewhere else before the fall: if a browser skips the animation, it stays in the 0.
+const drops = new Map(falling.map((f) => [f.from[1] * COLS + f.from[0], f]));
 const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
-  if (landed.has(i)) {
-    const f = landed.get(i)!;
-    return { cls: 'fell', style: `--dx: ${f.from[0] - f.to[0]}; --dy: ${f.from[1] - f.to[1]}; --d: ${f.delay}s` };
-  }
-  if (lit.has(i) && !holes.has(i)) return { cls: 'on', style: `--i: ${lit.get(i)}` };
+  const f = drops.get(i);
+  if (f) return { cls: 'drop', style: `--i: ${f.from[0]}; --dx: ${f.to[0] - f.from[0]}; --dy: ${f.to[1] - f.from[1]}; --d: ${f.delay}s` };
+  if (lit.has(i)) return { cls: 'on', style: `--i: ${lit.get(i)}` };
   return { cls: '', style: '' };
 });
 ---
@@ -66,7 +65,7 @@ const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
         </div>
       </div>
       <div class="nf-field" aria-hidden="true" style={`--cols: ${COLS}`}>
-        {cells.map((c) => <i class={c.cls || undefined} style={c.style || undefined}></i>)}
+        {cells.map((c) => <i class={c.cls || undefined} style={c.style || undefined}>{c.cls === 'drop' && <span></span>}</i>)}
       </div>
     </div>
   </div></section>
@@ -167,10 +166,17 @@ const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
   }
   .nf-field i { aspect-ratio: 1; border-radius: var(--radius); background: var(--cell-idle); }
   .nf-field i.on { background: var(--accent); }
-  /* A fallen cell: its landing spot is an ordinary grey cell; the green cell is drawn over it and
-     falls into place, so the spot looks empty-grey, not blank, until it lands. */
-  .nf-field i.fell { position: relative; }
-  .nf-field i.fell::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); }
+  /* A falling cell: a grey cell in the 0 with the green cell drawn on it, which later moves down to
+     the floor and leaves the grey cell behind as a gap. The floor below is ordinary grey cells. */
+  .nf-field i.drop { position: relative; }
+  .nf-field i.drop span {
+    position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--accent);
+    --pitch: calc(100% + var(--g));
+  }
+  /* Under reduced motion, already fallen. */
+  @media (prefers-reduced-motion: reduce) {
+    .nf-field i.drop span { transform: translate(calc(var(--dx) * var(--pitch)), calc(var(--dy) * var(--pitch))); }
+  }
   /* The torch, under the pointer. Digits stay as they are. */
   .nf-field i:not(.on)[data-t='1'] { background: color-mix(in oklab, var(--t1) 45%, var(--cell-idle)); }
   .nf-field i:not(.on)[data-t='2'] { background: var(--t1); }
@@ -179,18 +185,20 @@ const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
   @media (prefers-reduced-motion: no-preference) {
     /* Print in, a column at a time. */
     .nf-field i.on { animation: nf-print .18s ease-out both; animation-delay: calc(var(--i) * 28ms); }
-    /* Fall from the 0 to the floor, with a small bounce, once the digits are printed. */
-    .nf-field i.fell::after {
-      --pitch: calc(100% + var(--g));
-      animation: nf-print .18s ease-out both, nf-fall .7s cubic-bezier(.55, 0, .85, .35) both;
-      animation-delay: calc(9 * 28ms), calc(.95s + var(--d));
+    /* Printed with its column like the rest of the 0, then, once all three digits are in, it falls
+       to the floor with a small bounce and stays there. The two animations touch different
+       properties (opacity, transform), so neither can override the other. */
+    .nf-field i.drop span {
+      animation: nf-show .18s ease-out both, nf-fall .7s cubic-bezier(.55, 0, .85, .35) forwards;
+      animation-delay: calc(var(--i) * 28ms), calc(.95s + var(--d));
     }
   }
   @keyframes nf-print { from { background: var(--cell-idle); transform: scale(.6); } }
+  @keyframes nf-show { from { opacity: 0; } }
   @keyframes nf-fall {
-    0% { transform: translate(calc(var(--dx) * var(--pitch)), calc(var(--dy) * var(--pitch))); }
-    72% { transform: translate(0, 0); }
-    86% { transform: translate(0, calc(var(--pitch) * -0.28)); }
-    100% { transform: translate(0, 0); }
+    0% { transform: none; }
+    72% { transform: translate(calc(var(--dx) * var(--pitch)), calc(var(--dy) * var(--pitch))); }
+    86% { transform: translate(calc(var(--dx) * var(--pitch)), calc((var(--dy) - 0.28) * var(--pitch))); }
+    100% { transform: translate(calc(var(--dx) * var(--pitch)), calc(var(--dy) * var(--pitch))); }
   }
 </style>
