@@ -1,0 +1,57 @@
+---
+// A block of links to sources and further reading, usually at the end of a post, 58rem wide on
+// wide screens: each link a raised tile with its site, title and a short note. The site is taken
+// from the address unless `source` names it.
+// MDX: <Links title="Sources and further reading" items={[{ title: '…', url: 'https://…', note: '…' }, …]} />
+interface Item {
+  title: string;
+  url: string;
+  source?: string;
+  note?: string;
+}
+interface Props {
+  items: Item[];
+  title?: string;
+}
+const { items, title = 'Further reading' } = Astro.props;
+const host = (u: string) => {
+  try {
+    return new URL(u).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+const id = `links-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+<section class="links" aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  <ul>
+    {items.map((i) => (
+      <li>
+        <a class="lk" href={i.url}>
+          <span class="lk-source">{i.source ?? host(i.url)}<span aria-hidden="true"> ↗</span></span>
+          <span class="lk-name">{i.title}</span>
+          {i.note && <span class="lk-note">{i.note}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .links { margin-block: 2.4em 1.8em; }
+  /* Scoped, so it wins over the article's heading styles (and a story's chapter mark). */
+  h2 { font: 600 var(--step-small)/1.3 var(--font-sans); letter-spacing: 0; margin: 0 0 var(--space-3); }
+  h2::before { content: none; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--space-2); }
+  li { margin: 0; }
+  .lk {
+    display: flex; flex-direction: column; gap: 6px; height: 100%;
+    padding: 16px 18px 18px; border-radius: var(--radius); background: var(--raised);
+    color: var(--ink); text-decoration: none;
+  }
+  .lk:hover { background: var(--sunken); color: var(--ink); }
+  .lk-source { font: 400 var(--step-small)/1.3 var(--font-sans); color: var(--muted); }
+  .lk-name { font: 400 1.125rem/1.3 var(--font-serif); letter-spacing: -0.005em; }
+  .lk-note { font: 400 var(--step-small)/1.4 var(--font-sans); color: var(--muted); }
+</style>

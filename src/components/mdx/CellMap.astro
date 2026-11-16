@@ -1,0 +1,107 @@
+---
+// A map drawn in cells, for marking where things happened: outbreaks, earthquakes, floods,
+// launch sites, ground stations. The land comes from Natural Earth's 1:110m outlines (public
+// domain, via the world-atlas package) and is turned into cells at build time; nothing but the
+// finished SVG reaches the reader. Each point fills its cell in one of three tones, the activity
+// map's greens (level 1 to 3), with a halo of lighter cells around levels 2 and 3, and every point
+// is also listed in text under the map.
+// MDX: <CellMap points={[{ lat: 0.14, lon: 29.29, label: 'Butembo', note: 'First cases', level: 3 }]}
+//        legend={['Suspected', 'Probable', 'Confirmed']} caption="…" />
+// `region` ({ north, south, west, east } in degrees) shows part of the world; `step` sets the size
+// of one cell in degrees (4 for the whole world; a region picks a size that gives about 60 columns).
+import { feature } from 'topojson-client';
+import { geoContains } from 'd3-geo';
+import type { Topology, GeometryCollection } from 'topojson-specification';
+import landTopo from 'world-atlas/land-110m.json';
+
+interface Point {
+  lat: number;
+  lon: number;
+  label: string;
+  note?: string;
+  level?: 1 | 2 | 3;
+}
+interface Props {
+  points: Point[];
+  caption?: string;
+  legend?: [string, string, string];
+  region?: { north: number; south: number; west: number; east: number };
+  step?: number;
+}
+const { points, caption, legend, region } = Astro.props;
+const { north, south, west, east } = region ?? { north: 84, south: -58, west: -180, east: 180 };
+const step = Astro.props.step ?? (region ? Math.max(0.5, Math.round(((east - west) / 60) * 2) / 2) : 4);
+const cols = Math.round((east - west) / step);
+const rows = Math.round((north - south) / step);
+
+// Land cells, cached per grid so several maps on one page or site build share the work.
+const topo = landTopo as unknown as Topology<{ land: GeometryCollection }>;
+const land = feature(topo, topo.objects.land);
+const cache = ((globalThis as any).__cellmapCache ??= new Map<string, boolean[]>());
+const key = `${north},${south},${west},${east},${step}`;
+let mask: boolean[] = cache.get(key);
+if (!mask) {
+  mask = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) mask.push(geoContains(land, [west + (c + 0.5) * step, north - (r + 0.5) * step]));
+  cache.set(key, mask);
+}
+
+// Points to cells. A halo of lighter cells sits under each point of level 2 (four neighbours) or
+// 3 (eight neighbours); points are drawn last so they always show, over land or sea.
+const at = (p: Point) => ({ c: Math.floor((p.lon - west) / step), r: Math.floor((north - p.lat) / step) });
+const inside = (c: number, r: number) => c >= 0 && c < cols && r >= 0 && r < rows;
+const marks = points.map((p) => ({ ...p, level: p.level ?? 3, ...at(p) })).filter((m) => inside(m.c, m.r));
+const halo = new Set<string>();
+for (const m of marks) {
+  if (m.level < 2) continue;
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      if ((dr === 0 && dc === 0) || (m.level === 2 && dr !== 0 && dc !== 0)) continue;
+      if (inside(m.c + dc, m.r + dr)) halo.add(`${m.c + dc},${m.r + dr}`);
+    }
+}
+const taken = new Set(marks.map((m) => `${m.c},${m.r}`));
+const label = `Map of ${points.length} ${points.length === 1 ? 'place' : 'places'}: ${points.map((p) => p.label).join(', ')}.`;
+---
+<figure class="cellmap">
+  <svg viewBox={`0 0 ${cols * 10} ${rows * 10}`} role="img" aria-label={label}>
+    {mask.map((isLand, i) => {
+      const c = i % cols, r = Math.floor(i / cols), k = `${c},${r}`;
+      if (taken.has(k)) return null;
+      if (halo.has(k)) return <rect class="halo" x={c * 10} y={r * 10} width="8" height="8" rx="1.6" />;
+      return isLand ? <rect class="land" x={c * 10} y={r * 10} width="8" height="8" rx="1.6" /> : null;
+    })}
+    {marks.map((m) => (
+      <rect class={`pt l${m.level}`} x={m.c * 10} y={m.r * 10} width="8" height="8" rx="1.6"><title>{m.note ? `${m.label}: ${m.note}` : m.label}</title></rect>
+    ))}
+  </svg>
+  {legend && (
+    <ul class="cm-legend" aria-label="Key">
+      {legend.map((l, i) => <li><i class={`sw l${i + 1}`}></i>{l}</li>)}
+    </ul>
+  )}
+  <ol class="cm-list">
+    {points.map((p) => (
+      <li><i class={`sw l${p.level ?? 3}`}></i><span><strong>{p.label}</strong>{p.note && <> · {p.note}</>}</span></li>
+    ))}
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .cellmap { margin-block: 1.8em; }
+  svg { display: block; width: 100%; height: auto; }
+  .land { fill: color-mix(in oklab, var(--ink) 13%, transparent); }
+  .halo { fill: var(--t1); }
+  .pt.l1, .sw.l1 { fill: var(--t2); background: var(--t2); }
+  .pt.l2, .sw.l2 { fill: color-mix(in oklab, var(--accent) 84%, var(--t2)); background: color-mix(in oklab, var(--accent) 84%, var(--t2)); }
+  .pt.l3, .sw.l3 { fill: var(--accent); background: var(--accent); }
+  .cm-legend, .cm-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; font: 400 var(--step-small)/1.4 var(--font-sans); }
+  .cm-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); color: var(--muted); }
+  .cm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--space-2) var(--space-4); }
+  .cm-list strong { font-weight: 600; }
+  li { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; }
+  .sw { flex: none; width: 9px; height: 9px; border-radius: 2px; transform: translateY(1px); }
+  figcaption { font: 400 var(--step-small)/1.4 var(--font-sans); color: var(--muted); margin-top: var(--space-3); }
+</style>

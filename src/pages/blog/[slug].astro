@@ -10,7 +10,8 @@
 //   story:     a long read. Opens on the artwork at full window width and most of its height (or,
 //              without artwork, a full-width band of generated cells in the topic colour), then a
 //              centred title block with an optional dateline (`place`) and credit line. Drop cap,
-//              chapter openers, pull quotes, full-bleed figures, galleries, facts strips. No contents.
+//              chapter openers, pull quotes, full-bleed figures, galleries, facts strips. Instead of
+//              the contents, a rail of ticks at the window's left edge, one per chapter.
 // Then: series box (if the post is in one), contents, prose, and the end matter: copy link,
 // next in series, author band, related posts. See BLOG.md.
 import { render } from 'astro:content';
@@ -19,6 +20,14 @@ import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import PostRows from '../../components/PostRows.astro';
 import AuthorBand from '../../components/AuthorBand.astro';
+// Post components, handed to every MDX post so it can use them without importing them.
+import Figure from '../../components/mdx/Figure.astro';
+import Gallery from '../../components/mdx/Gallery.astro';
+import Facts from '../../components/mdx/Facts.astro';
+import YouTube from '../../components/mdx/YouTube.astro';
+import CellMap from '../../components/mdx/CellMap.astro';
+import Timeline from '../../components/mdx/Timeline.astro';
+import Links from '../../components/mdx/Links.astro';
 import { getPosts, readMinutes, formatDate, isoDate, tagSlug, type Post } from '../../lib/posts';
 import { site, topic } from '../../site';
 import '../../styles/prose.css';
@@ -36,6 +45,8 @@ const url = new URL(`/blog/${post.id}/`, site.url).href;
 const mainTopic = { slug: topics[0] ?? '', ...topic(topics[0] ?? '') };
 // The footnotes heading is visually hidden; leave it out of the contents.
 const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+// A story's rail: one tick per chapter (second-level headings only).
+const rail = isStory ? toc.filter((h) => h.depth === 2) : [];
 
 // Series: the published posts sharing this post's `series`, oldest first. Shown from two parts up.
 const parts = series
@@ -68,6 +79,13 @@ const jsonLd = {
 ---
 <Base title={`${title} · ${site.blog.name}`} description={description} half="blog" type="article" image={`/og/${post.id}.png`}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  {rail.length >= 2 && (
+    <nav class="rail" aria-label="Chapters" style={`--n: ${rail.length}`} data-pagefind-ignore>
+      <ol>
+        {rail.map((h) => <li><a href={`#${h.slug}`}><span class="rail-label">{h.text}</span></a></li>)}
+      </ol>
+    </nav>
+  )}
   <article class:list={['article', format]} data-pagefind-body>
     {isStory ? (
       <>
@@ -148,7 +166,7 @@ const jsonLd = {
         </nav>
       )}
       <div class="prose">
-        <Content />
+        <Content components={{ Figure, Gallery, Facts, YouTube, CellMap, Timeline, Links }} />
       </div>
     </div>
 
@@ -202,23 +220,47 @@ const jsonLd = {
   const details = document.querySelector<HTMLDetailsElement>('.toc details');
   if (details && !matchMedia('(min-width: 1400px)').matches) details.open = false;
 
-  // The contents mark the section being read: the last heading above a line a quarter of the way
-  // down the window, or the last one once the page is scrolled to the end.
-  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
-  const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  // The contents (or a story's rail) mark the section being read: the last heading above a line a
+  // quarter of the way down the window, or the last one once the page is scrolled to the end.
+  const navs = [...document.querySelectorAll<HTMLElement>('.toc, .rail')].map((nav) => {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    return { nav, links, current: -1, heads: links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))) };
+  });
+  // The rail shows only while the text is in front of the reader, and steps aside while a
+  // full-width image passes behind it. When the chapter changes, its name shows for a moment.
+  const rail = document.querySelector<HTMLElement>('.rail');
+  const prose = document.querySelector<HTMLElement>('.prose');
+  const art = [...document.querySelectorAll<HTMLElement>('.story-art, .prose > figure.bleed')];
   let spyFrame = 0;
+  let nameTimer = 0;
   function spy() {
     spyFrame = 0;
     const line = innerHeight * 0.25;
-    let current = -1;
-    heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top <= line) current = i; });
-    if (current >= 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = heads.length - 1;
-    tocLinks.forEach((a, i) => {
-      if (i === current) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    });
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    for (const n of navs) {
+      let current = -1;
+      n.heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top <= line) current = i; });
+      if (current >= 0 && atEnd) current = n.heads.length - 1;
+      n.links.forEach((a, i) => {
+        if (i === current) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+      if (rail && n.nav === rail && current !== n.current && current >= 0) {
+        rail.classList.add('show');
+        clearTimeout(nameTimer);
+        nameTimer = window.setTimeout(() => rail.classList.remove('show'), 1800);
+      }
+      n.current = current;
+    }
+    if (rail && prose) {
+      const r = rail.getBoundingClientRect();
+      const p = prose.getBoundingClientRect();
+      const inText = p.top < innerHeight * 0.6 && p.bottom > innerHeight * 0.4;
+      const overArt = art.some((el) => { const a = el.getBoundingClientRect(); return a.top < r.bottom && a.bottom > r.top; });
+      rail.classList.toggle('on', inText && !overArt);
+    }
   }
-  if (tocLinks.length) {
+  if (navs.length) {
     const queue = () => { if (!spyFrame) spyFrame = requestAnimationFrame(spy); };
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue);

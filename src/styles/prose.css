@@ -83,7 +83,7 @@
      80% of the window's height. Direct children only: code blocks are <figure>s too, inside
      .expressive-code. */
   @media (min-width: 1040px) {
-    .prose > :is(figure.wide, .gallery, .facts) { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
+    .prose > :is(figure.wide, .gallery, .facts, .cellmap, .links) { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
   }
   .prose > figure { margin-block: 1.8em; }
   .prose > figure img { width: 100%; height: auto; }
@@ -166,7 +166,7 @@
 
   .series { background: var(--raised); border-radius: var(--radius); padding: 14px 18px; font-size: var(--step-small); }
   /* Raised boxes are surfaces too: they fade with the page on a theme change. */
-  @media (prefers-reduced-motion: no-preference) { .series, .toc, .prose .facts { transition: background-color .45s ease-out; } }
+  @media (prefers-reduced-motion: no-preference) { .series, .toc, .prose .facts, .prose .lk { transition: background-color .45s ease-out; } }
   .series ol { margin: var(--space-2) 0 0; padding-left: 1.4em; display: grid; gap: 4px; }
   .series a { color: var(--ink); }
   .series [aria-current] { font-weight: 600; }
@@ -259,6 +259,45 @@
   .story .prose h2::before {
     content: ''; display: block; width: 26px; height: 6px; margin-bottom: var(--space-4);
     background: linear-gradient(90deg, var(--accent) 6px, transparent 6px 10px, var(--accent) 10px 16px, transparent 16px 20px, var(--accent) 20px);
+  }
+
+  /* ---------- A story's chapter rail ----------
+     Short ticks at the window's left edge, one per chapter, after the Anthropic model pages. The
+     chapter being read has the longest, darkest tick; its name shows in a dark pill for a moment
+     when the chapter changes, and any chapter's name shows on hover or focus. The rail shows only
+     while the text is in view and steps aside while a full-width image passes behind it (script in
+     the article page). Wide screens only; JavaScript only, since without it the rail could not
+     follow the reading. */
+  .rail { display: none; }
+  @media (min-width: 1200px) {
+    .js .rail {
+      display: block; position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 20;
+      opacity: 0; visibility: hidden;
+    }
+    .js .rail.on { opacity: 1; visibility: visible; }
+  }
+  .rail ol { list-style: none; margin: 0; padding: 0; }
+  .rail li { height: min(40px, 64vh / var(--n)); }
+  .rail a { position: relative; display: block; height: 100%; width: 60px; color: var(--muted); }
+  .rail a::before {
+    content: ''; position: absolute; left: 0; top: 50%; width: 28px; height: 1.5px;
+    background: currentColor; opacity: 0.7;
+  }
+  .rail a:hover::before, .rail a:focus-visible::before { width: 40px; opacity: 1; color: var(--ink); }
+  .rail a[aria-current]::before { width: 48px; opacity: 1; color: var(--ink); }
+  .rail a:focus-visible { outline-offset: -2px; }
+  .rail-label {
+    position: absolute; left: 68px; top: 50%; transform: translate(-6px, -50%);
+    max-width: 24rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: 500 var(--step-small)/1 var(--font-sans); color: var(--ground); background: var(--ink);
+    padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
+  }
+  .rail a:hover .rail-label, .rail a:focus-visible .rail-label,
+  .rail.show:not(:hover, :focus-within) a[aria-current] .rail-label { opacity: 1; transform: translate(0, -50%); }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .rail { transition: opacity .3s ease-out, visibility .3s; }
+    .rail a::before { transition: width .2s ease-out, opacity .2s ease-out; }
+    .rail-label { transition: opacity .2s ease-out, transform .2s ease-out; }
   }
 }
 

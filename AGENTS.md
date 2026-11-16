@@ -28,7 +28,7 @@ After changing Markdown or Expressive Code configuration, delete `node_modules/.
 src/pages/                  portfolio: /, /work/<slug>/, /privacy-policy/, 404
 src/pages/blog/             blog: /blog/, /blog/<slug>/, /blog/topics/<topic>/, /blog/tags/, /blog/tags/<tag>/, /blog/rss.xml
 src/content/posts/<slug>/   index.md or index.mdx, images beside it. Slug = folder name.
-src/components/mdx/         components for posts: Figure, Gallery, Facts, YouTube
+src/components/mdx/         components for posts (no import needed in .mdx): Figure, Gallery, Facts, CellMap, Timeline, Links, YouTube
 src/content.config.ts       post schema
 src/components/, src/layouts/
 src/styles/tokens.css       every colour, size, space and radius

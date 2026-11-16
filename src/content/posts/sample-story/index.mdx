@@ -14,10 +14,7 @@ cover:
   caption: "The opening artwork runs the full width of the window and most of its height."
 ---
 
-import Figure from '../../../components/mdx/Figure.astro';
-import Gallery from '../../../components/mdx/Gallery.astro';
-import Facts from '../../../components/mdx/Facts.astro';
-import YouTube from '../../../components/mdx/YouTube.astro';
+{/* Post components (Figure, Gallery, Facts, YouTube, CellMap, Timeline, Links) need no import. Images do. */}
 import orbit from './orbit.png';
 import route from './route.png';
 import f1 from './frame-1.png';
@@ -68,6 +65,28 @@ From orbit the storm looked almost orderly: a bright patch on the day side that 
 
 On the ground it was simply dim, and then dimmer. The team cut the rover's day down to a few minutes of contact and a few hours of heating, and waited.
 
+<Timeline
+  title="Nineteen days, as the team logged them"
+  events={[
+    { date: 'Day 1', title: 'A smudge on the horizon', text: 'The morning frames show haze over the ridge. Nobody calls it a storm yet.' },
+    { date: 'Day 3', title: 'Power plan', text: 'Driving stops. Instruments are put to sleep in order of how much power they draw.', key: true },
+    { date: 'Day 9', title: 'The darkest day', text: 'Sunlight on the panels falls to its lowest. Contact shrinks to a few minutes a day.', key: true },
+    { date: 'Day 16', title: 'The sky lightens', text: 'For the first time in a week, the panels make more power than the heaters use.' },
+    { date: 'Day 19', title: 'The ridge again', text: 'The front camera can see the ridge. Route planning starts.' },
+  ]}
+/>
+
+Every one of those minutes of contact went through the same three places on Earth: the big dishes that listen for spacecraft as the planet turns.
+
+<CellMap
+  points={[
+    { lat: 35.43, lon: -116.89, label: 'Goldstone', note: 'California, United States' },
+    { lat: 40.43, lon: -4.25, label: 'Madrid', note: 'Robledo de Chavela, Spain' },
+    { lat: -35.4, lon: 148.98, label: 'Canberra', note: 'Tidbinbilla, Australia' },
+  ]}
+  caption="A cell map: the three Deep Space Network complexes, about a third of the way round the world from one another, so one of them can always hear a spacecraft. Land from Natural Earth."
+/>
+
 <blockquote>
   <p>You learn to plan in the past tense. Everything you see has already happened, and everything you send will arrive in a world that has moved on.</p>
   <cite>A flight director, in the sample's invented account</cite>
@@ -86,6 +105,16 @@ When the sky began to clear, the first job was to find a way off the slope the r
 The rover drove again on the twenty-third day: forty metres, slowly, to a patch of ground where the panels would catch the low sun. The team watched the first image arrive twenty minutes after it was taken, and for once nobody minded the wait.[^1]
 
 ---
+
+<Links
+  title="Sources and further reading"
+  items={[
+    { title: 'NASA Deep Space Network', url: 'https://en.wikipedia.org/wiki/NASA_Deep_Space_Network', note: 'The three listening stations on the map.' },
+    { title: 'DSN Now', url: 'https://eyes.nasa.gov/dsn/dsn.html', source: 'NASA', note: 'Which dish is talking to which spacecraft, live.' },
+    { title: 'Climate of Mars', url: 'https://en.wikipedia.org/wiki/Climate_of_Mars', note: 'Dust storms, and why they matter for solar power.' },
+    { title: 'Natural Earth', url: 'https://www.naturalearthdata.com/', note: 'Public-domain map data behind the cell map.' },
+  ]}
+/>
 
 A story ends like any other post here: tags, copy link, the author band and related posts below.
 
