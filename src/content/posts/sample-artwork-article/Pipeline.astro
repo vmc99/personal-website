@@ -1,6 +1,6 @@
 ---
 // Sample diagram: inline SVG drawn with the tokens, so it follows the theme and is never an
-// inverted image. Two drawings: across on wide screens, stacked on phones (DESIGN.md, Layout).
+// inverted image. Two drawings: across in the reading column, stacked on phones (DESIGN.md, Layout).
 const steps = [
   { t: 'Findings', s: 'SonarQube', f: 'blue' },
   { t: 'Plan', s: 'one file at a time', f: 'plum' },
@@ -9,17 +9,18 @@ const steps = [
 ];
 ---
 <figure class="diagram" aria-labelledby="pipeline-cap">
-  <svg class="across" viewBox="0 0 928 190" role="img" aria-label="Findings, then plan, then edit, then the gate; the gate keeps the edit or sends it back to planning.">
+  <!-- Drawn at the reading column's width (42rem, 672px), so text renders near its set size. -->
+  <svg class="across" viewBox="0 0 672 180" role="img" aria-label="Findings, then plan, then edit, then the gate; the gate keeps the edit or sends it back to planning.">
     {steps.map((s, i) => (
-      <g transform={`translate(${i * 236} 20)`}>
-        <rect class={`box f-${s.f}`} width="200" height="96" rx="6" />
-        <text class="t" x="20" y="44">{s.t}</text>
-        <text class="s" x="20" y="72">{s.s}</text>
-        {i < 3 && <path class="arrow" d="M206 48 h24 m-7 -6 l7 6 l-7 6" />}
+      <g transform={`translate(${i * 174} 10)`}>
+        <rect class={`box f-${s.f}`} width="150" height="96" rx="6" />
+        <text class="t" x="16" y="44">{s.t}</text>
+        <text class="s" x="16" y="72">{s.s}</text>
+        {i < 3 && <path class="arrow" d="M154 48 h16 m-6 -5 l6 5 l-6 5" />}
       </g>
     ))}
-    <path class="arrow back" d="M808 116 v34 h-472 v-34 m-6 7 l6 -7 l6 7" />
-    <text class="s" x="572" y="176" text-anchor="middle">rejected: back to planning, with the reason</text>
+    <path class="arrow back" d="M597 106 v34 h-348 v-34 m-6 7 l6 -7 l6 7" />
+    <text class="s" x="423" y="166" text-anchor="middle">rejected: back to planning, with the reason</text>
   </svg>
   <svg class="stacked" viewBox="0 0 320 520" role="img" aria-label="Findings, then plan, then edit, then the gate; the gate keeps the edit or sends it back to planning.">
     {steps.map((s, i) => (
@@ -42,8 +43,8 @@ const steps = [
   @media (max-width: 640px) { .across { display: none; } .stacked { display: block; } }
   .box { stroke: none; }
   .f-blue { fill: var(--field-blue); } .f-plum { fill: var(--field-plum); } .f-amber { fill: var(--field-amber); } .f-green { fill: var(--field-green); }
-  .t { font: 400 26px var(--font-serif); fill: var(--ink); }
-  .s { font: 400 15px var(--font-sans); fill: var(--muted); }
+  .t { font: 400 24px var(--font-serif); fill: var(--ink); }
+  .s { font: 400 14px var(--font-sans); fill: var(--muted); }
   .arrow { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .back { stroke: var(--accent); stroke-dasharray: 5 5; }
 </style>
