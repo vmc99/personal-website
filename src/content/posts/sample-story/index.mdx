@@ -1,0 +1,92 @@
+---
+title: "When the dust came over the ridge"
+description: "Sample story for tuning the long-read layout: a rover, a storm the width of a continent, and a team that waits twenty minutes for every answer."
+publishedAt: 2026-11-16
+draft: true            # Layout sample. Never published; delete when the article design is settled.
+topics: ["notes"]
+tags: ["space", "Mars", "dust storms", "long read"]
+format: story
+place: "Northern plains, Mars"
+credit: "Artwork generated for this sample. The events, figures and quotes in it are invented."
+cover:
+  src: ./cover.png
+  alt: "Artwork: dusk on a rust-coloured plain, a pale sun low in a hazy sky and a wall of dust rising along the horizon"
+  caption: "The opening artwork runs the full width of the window and most of its height."
+---
+
+import Figure from '../../../components/mdx/Figure.astro';
+import Gallery from '../../../components/mdx/Gallery.astro';
+import Facts from '../../../components/mdx/Facts.astro';
+import YouTube from '../../../components/mdx/YouTube.astro';
+import orbit from './orbit.png';
+import route from './route.png';
+import f1 from './frame-1.png';
+import f2 from './frame-2.png';
+import f3 from './frame-3.png';
+import f4 from './frame-4.png';
+
+Every answer from the rover arrived twenty minutes late. By the time the team saw the first brown smudge on the horizon in the morning images, the storm had already been growing for most of a day, and nothing they decided would reach the planet for another twenty minutes after that.
+
+This is a sample story. It exists to tune the long-read layout: an opening image at the full width of the window, a dateline, a drop cap, a strip of key figures, a gallery of camera frames, photographs that run edge to edge, pull quotes and a closing section. The narrative is invented; a real story would be reported, with its sources in the footnotes.
+
+<Facts
+  title="The storm, in figures"
+  items={[
+    { value: '6,000 km', label: 'width of the storm front' },
+    { value: '19', label: 'days since it began' },
+    { value: '14%', label: 'sunlight reaching the panels' },
+    { value: '20 min', label: 'one-way signal delay' },
+  ]}
+  note="Invented for this sample. In a real story, give the source and the time of each figure."
+/>
+
+## The first morning
+
+The cameras saw it before anyone believed it. The front camera's first frame of the day showed the ridge sharp against a pale sky; by the fourth, taken a few hours later, the ridge had gone soft and the sky had turned the colour of the ground.
+
+<Gallery
+  images={[
+    { src: f1, alt: 'Camera frame: a clear view of a rocky plain and a ridge under a pale sky', caption: 'Morning, front camera' },
+    { src: f2, alt: 'Camera frame: the same view, the ridge beginning to blur in haze', caption: 'Two hours later' },
+    { src: f3, alt: 'Camera frame: the same view, the ridge barely visible through dust', caption: 'Midday' },
+    { src: f4, alt: 'Camera frame: the same view, almost entirely brown haze', caption: 'Afternoon' },
+  ]}
+  caption="A gallery: two to six frames at the wide size, each cropped to the same shape. Click one to see it whole."
+/>
+
+The plan for the day had been a short drive to a rock the geologists had been watching for a week. Instead the team spent the morning on power: how much the panels would lose, how long the batteries would last, which instruments could sleep.
+
+> A storm is not dangerous because of the wind. It is dangerous because of the dark.
+
+That line came from the power engineer, and it set the priorities for the next three weeks. Wind on a planet with so thin an atmosphere barely moves a rover; dust that blocks the sun can starve it.
+
+## Waiting in the dark
+
+From orbit the storm looked almost orderly: a bright patch on the day side that grew a little wider every time the orbiter passed over it.
+
+<Figure src={orbit} alt="Artwork: the planet's curved edge against black space, a pale band of atmosphere, and the storm drawn as a patch of light cells on the surface" caption="A full-bleed figure runs edge to edge across the window, with its caption back in the reading column. Use it for the photographs that carry the story." bleed />
+
+On the ground it was simply dim, and then dimmer. The team cut the rover's day down to a few minutes of contact and a few hours of heating, and waited.
+
+<blockquote>
+  <p>You learn to plan in the past tense. Everything you see has already happened, and everything you send will arrive in a world that has moved on.</p>
+  <cite>A flight director, in the sample's invented account</cite>
+</blockquote>
+
+## The ridge
+
+When the sky began to clear, the first job was to find a way off the slope the rover had sheltered on. The route planners drew it cell by cell over the terrain map, avoiding the soft ground the storm had left behind.
+
+<Figure src={route} alt="Artwork: a grid of cells shaded by terrain, with a dotted green route from a white start point to a green waypoint and a yellow destination" caption="A wide figure grows to 58rem, equally on both sides of the column." wide />
+
+<YouTube id="SxdOUGdseq4" title="Simple Made Easy, Rich Hickey (2011)" caption="A video at the wide size. The video is a placeholder; nothing loads from YouTube until you press play." wide />
+
+## After
+
+The rover drove again on the twenty-third day: forty metres, slowly, to a patch of ground where the panels would catch the low sun. The team watched the first image arrive twenty minutes after it was taken, and for once nobody minded the wait.[^1]
+
+---
+
+A story ends like any other post here: tags, copy link, the author band and related posts below.
+
+[^1]: Sources go in footnotes. This sample has none to cite: its events are invented.

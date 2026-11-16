@@ -4,8 +4,9 @@
 interface Props {
   slug: string;
   class?: string;
+  count?: number; // cells; 42 by default (6 by 7). A story without artwork uses more.
 }
-const { slug, class: cls } = Astro.props;
+const { slug, class: cls, count = 42 } = Astro.props;
 
 let h = 2166136261;
 for (const ch of slug) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -17,7 +18,7 @@ const level = (i: number) => {
 };
 ---
 <div class:list={['cover', cls]} aria-hidden="true">
-  {Array.from({ length: 42 }, (_, i) => <i class={level(i) || undefined}></i>)}
+  {Array.from({ length: count }, (_, i) => <i class={level(i) || undefined}></i>)}
 </div>
 
 <style>

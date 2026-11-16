@@ -1,0 +1,43 @@
+---
+// A set of two to six images shown together, 58rem wide on wide screens: camera frames, before and
+// after, a sequence. Each image can carry its own short caption; `caption` describes the set.
+// MDX: <Gallery images={[{ src: a, alt: '…', caption: '…' }, …]} caption="…" />
+// Columns: two for two or four images, three otherwise (two on phones). Every frame is cropped to
+// the same shape (`ratio`, 4:3 by default) so the grid stays even; the full image opens on click.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Shot {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+interface Props {
+  images: Shot[];
+  caption?: string;
+  ratio?: string;
+}
+const { images, caption, ratio = '4 / 3' } = Astro.props;
+const cols = images.length === 2 || images.length === 4 ? 2 : 3;
+---
+<div class="gallery" style={`--cols: ${cols}; --ratio: ${ratio}`}>
+  <div class="g-grid">
+    {images.map((img) => (
+      <figure>
+        <Image src={img.src} alt={img.alt} widths={[480, 720, 960, 1280]} sizes={`(min-width: 1040px) ${Math.round(58 / cols)}rem, 50vw`} />
+        {img.caption && <figcaption>{img.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+  {caption && <p class="g-caption">{caption}</p>}
+</div>
+
+<style>
+  .gallery { margin-block: 1.8em; }
+  .g-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-3) var(--space-2); }
+  @media (max-width: 640px) { .g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  figure { margin: 0; }
+  figure :global(img) { width: 100%; height: auto; aspect-ratio: var(--ratio); object-fit: cover; border-radius: var(--radius); background: var(--sunken); }
+  figcaption, .g-caption { font: 400 var(--step-small)/1.4 var(--font-sans); color: var(--muted); margin-top: var(--space-2); }
+  .g-caption { margin-top: var(--space-3); }
+</style>

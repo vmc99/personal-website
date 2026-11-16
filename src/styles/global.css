@@ -87,7 +87,7 @@
    Do not make anything inside a surface fade separately: 1,200 cells each fading stalled Chrome
    for 50-100ms, and a separate header fade ran ahead of the page. */
 @media (prefers-reduced-motion: no-preference) {
-  body, .field, .post-hero { transition: background-color .45s ease-out, color .45s ease-out; }
+  body, .field, .post-hero, .story-art { transition: background-color .45s ease-out, color .45s ease-out; }
 }
 
 /* Intro (Intro.astro): until its script takes over, cover the page so it does not show and then

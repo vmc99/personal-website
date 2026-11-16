@@ -83,11 +83,17 @@
      80% of the window's height. Direct children only: code blocks are <figure>s too, inside
      .expressive-code. */
   @media (min-width: 1040px) {
-    .prose > figure.wide { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
+    .prose > :is(figure.wide, .gallery, .facts) { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
   }
   .prose > figure { margin-block: 1.8em; }
   .prose > figure img { width: 100%; height: auto; }
-  .prose > figure:not(.wide) img { max-height: 80vh; width: auto; max-width: 100%; }
+  .prose > figure:not(.wide, .bleed) img { max-height: 80vh; width: auto; max-width: 100%; }
+  /* A `bleed` figure runs the full width of the article (the window, less any scrollbar: the article
+     is the size container, so 100cqw never causes sideways scrolling), its caption back in the column. */
+  .article { container-type: inline-size; }
+  .prose > figure.bleed { margin-block: 2.4em; margin-inline: calc(50% - 50cqw); }
+  .prose > figure.bleed img { max-height: 92svh; object-fit: cover; border-radius: 0; }
+  .prose > figure.bleed figcaption { width: min(var(--column), 100cqw - 2 * var(--gutter)); margin-inline: auto; }
   .prose kbd {
     font: 500 0.8em/1 var(--font-sans); background: var(--raised); border-radius: 3px;
     padding: 0.15em 0.4em; box-shadow: inset 0 -1px 0 var(--line);
@@ -160,7 +166,7 @@
 
   .series { background: var(--raised); border-radius: var(--radius); padding: 14px 18px; font-size: var(--step-small); }
   /* Raised boxes are surfaces too: they fade with the page on a theme change. */
-  @media (prefers-reduced-motion: no-preference) { .series, .toc { transition: background-color .45s ease-out; } }
+  @media (prefers-reduced-motion: no-preference) { .series, .toc, .prose .facts { transition: background-color .45s ease-out; } }
   .series ol { margin: var(--space-2) 0 0; padding-left: 1.4em; display: grid; gap: 4px; }
   .series a { color: var(--ink); }
   .series [aria-current] { font-weight: 600; }
@@ -209,13 +215,51 @@
   .article.feature > .post-art { --overlap: clamp(72px, 13vw, 200px); grid-column: full; justify-self: center; width: var(--page-w); }
   .feature .prose > p:first-child::first-line { font-variant-caps: all-small-caps; }
   .feature .prose h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.05; margin-top: 2.4em; }
-  .feature .prose blockquote {
+  :is(.feature, .story) .prose blockquote {
     border: 0; padding: 0; color: var(--ink);
     font: 400 clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem)/1.25 var(--font-serif); letter-spacing: -0.01em;
     margin-block: 1.6em;
   }
   /* The pull quote keeps the reading column's left edge, so it lines up with the text around it. */
-  .feature .prose blockquote::before { content: ''; display: block; width: 48px; height: 4px; border-radius: 2px; background: var(--accent); margin-bottom: var(--space-3); }
+  :is(.feature, .story) .prose blockquote::before { content: ''; display: block; width: 48px; height: 4px; border-radius: 2px; background: var(--accent); margin-bottom: var(--space-3); }
+
+  /* ---------- Story (format: story) ----------
+     A long read for outbreaks, disasters and space. It opens on the artwork at the full width of the
+     window and most of its height; without artwork, on a full-width band of the topic colour holding
+     a large field of generated cells. Then a centred title block: topic, dateline, date; a
+     display-size title; the dek; byline; photo credit. The text below is the same centred column,
+     with a drop cap, chapter openers marked by three cells, pull quotes, and figures that can run
+     edge to edge (`bleed`), galleries and a facts strip. */
+  .article.story { padding-top: 0; }
+  .article > .story-art { grid-column: full; margin: 0; }
+  .story-art img { display: block; width: 100%; height: min(88svh, 66vw); min-height: 300px; object-fit: cover; background: var(--sunken); }
+  .story-art figcaption { width: min(var(--column), 100% - 2 * var(--gutter)); margin: var(--space-2) auto 0; }
+  .story-art.no-art {
+    color: var(--ink); display: grid; place-items: center;
+    min-height: min(64svh, 48vw); padding: clamp(40px, 7vw, 88px) var(--gutter);
+  }
+  .article > .story-head {
+    grid-column: full; justify-self: center; width: min(var(--breakout), 100% - 2 * var(--gutter));
+    display: grid; justify-items: center; gap: var(--space-3); text-align: center;
+    padding-top: clamp(8px, 3vw, 40px);
+  }
+  .story-head .meta a { color: inherit; }
+  .story-head h1 {
+    font: 400 var(--step-display)/0.98 var(--font-serif); letter-spacing: -0.03em;
+    text-wrap: balance; max-width: 16ch; margin-block: var(--space-2);
+  }
+  .story-head .ph-dek { font-size: var(--step-lead); line-height: 1.35; max-width: 34ch; text-wrap: balance; }
+  .story-head .credit { margin-top: calc(-1 * var(--space-2)); }
+  /* A drop cap on the opening paragraph, three lines deep. */
+  .story .prose > p:first-of-type::first-letter {
+    float: left; font: 400 4.4em/0.82 var(--font-serif); margin: 0.06em 0.09em 0 -0.02em; color: var(--ink);
+  }
+  /* Chapter openers: larger, more space, and three accent cells above, the Logbook mark. */
+  .story .prose h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.05; margin-top: 2.6em; }
+  .story .prose h2::before {
+    content: ''; display: block; width: 26px; height: 6px; margin-bottom: var(--space-4);
+    background: linear-gradient(90deg, var(--accent) 6px, transparent 6px 10px, var(--accent) 10px 16px, transparent 16px 20px, var(--accent) 20px);
+  }
 }
 
 /* Outside the layer on purpose: the Cover component's own (unlayered) grid would otherwise win.
@@ -226,4 +270,9 @@
 }
 @media (min-width: 641px) {
   .feature .post-hero .cover.ph-cover { max-width: none; justify-self: stretch; grid-template-columns: repeat(21, 1fr); gap: 6px; }
+}
+/* A story without artwork: 96 cells, 16 by 6 across the band (12 by 8 on phones). */
+.story-art .cover.story-cells { width: min(100%, 1120px); grid-template-columns: repeat(16, 1fr); gap: clamp(4px, 0.6vw, 8px); }
+@media (max-width: 640px) {
+  .story-art .cover.story-cells { grid-template-columns: repeat(12, 1fr); }
 }

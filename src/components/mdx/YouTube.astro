@@ -7,13 +7,14 @@ interface Props {
   title: string;
   start?: number; // seconds
   caption?: string;
+  wide?: boolean; // 58rem on wide screens, like a wide figure; the reading column otherwise
 }
-const { id, title, start, caption } = Astro.props;
+const { id, title, start, caption, wide = false } = Astro.props;
 const watch = `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ''}`;
 // A play triangle in cells, on the same 10-unit grid as the marks.
 const PLAY = [[0, 0], [0, 1], [1, 1], [0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3], [3, 3], [0, 4], [1, 4], [2, 4], [0, 5], [1, 5], [0, 6]];
 ---
-<figure class="yt">
+<figure class:list={['yt', { wide }]}>
   <a class="yt-frame flip" href={watch} data-yt={id} data-start={start} data-title={title}>
     <svg class="yt-play" viewBox="0 0 38 68" aria-hidden="true">
       {PLAY.map(([c, r]) => <rect x={c * 10} y={r * 10} width="8" height="8" rx="1.6" />)}

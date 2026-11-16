@@ -29,7 +29,13 @@ const posts = defineCollection({
         })
         .optional(),
       // `format`, not `layout`: in MDX, Astro treats a `layout` field as a layout file to wrap the post.
-      format: z.enum(['technical', 'feature']).default('technical'),
+      // technical (default), feature (a larger opening and pull quotes) or story (a long read that
+      // opens on a full-window image, for outbreaks, disasters, space). See BLOG.md.
+      format: z.enum(['technical', 'feature', 'story']).default('technical'),
+      // Where the story happens, shown before the date as a dateline: "Butembo, DR Congo".
+      place: z.string().optional(),
+      // Who made the photographs or artwork, shown under the byline: "Photographs by …".
+      credit: z.string().optional(),
       featured: z.boolean().default(false),
       relatedProjects: z.array(z.string()).default([]),
       relatedPosts: z.array(z.string()).default([]),

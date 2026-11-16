@@ -1,7 +1,8 @@
 ---
-// An image with a caption in a post (MDX). `wide` grows to 58rem on wide screens, equally on both
-// sides of the reading column; otherwise it stays in the column, held to 80% of the window's height
-// (right for portraits and small screenshots).
+// An image with a caption in a post (MDX). By default it stays in the reading column, held to 80%
+// of the window's height (right for portraits and small screenshots). `wide` grows it to 58rem on
+// wide screens, equally on both sides of the column. `bleed` runs it the full width of the window,
+// edge to edge, with the caption back in the column: for the big photographs of a story.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -10,11 +11,13 @@ interface Props {
   alt: string;
   caption?: string;
   wide?: boolean;
+  bleed?: boolean;
 }
-const { src, alt, caption, wide = false } = Astro.props;
-const sizes = wide ? '(min-width: 1040px) 58rem, 100vw' : '(min-width: 760px) 42rem, 100vw';
+const { src, alt, caption, wide = false, bleed = false } = Astro.props;
+const sizes = bleed ? '100vw' : wide ? '(min-width: 1040px) 58rem, 100vw' : '(min-width: 760px) 42rem, 100vw';
+const widths = bleed ? [960, 1440, 1920, 2560, 3200] : wide ? [640, 960, 1400, 1856] : [480, 720, 1000, 1344];
 ---
-<figure class:list={{ wide }}>
-  <Image src={src} alt={alt} widths={wide ? [640, 960, 1400, 1856] : [480, 720, 1000, 1344]} sizes={sizes} />
+<figure class:list={{ wide: wide && !bleed, bleed }}>
+  <Image src={src} alt={alt} widths={widths} sizes={sizes} />
   {caption && <figcaption set:html={caption} />}
 </figure>
