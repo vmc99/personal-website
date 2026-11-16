@@ -35,8 +35,7 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
       <h2 id="about-h" class="band-h">About me</h2>
       <div class="about-text">
         <p>I’m a software engineer at <a href="https://aecom.com">AECOM</a>, working on AI for engineering. Before that I finished my MSc in Software Systems Engineering at <a href="https://www.ucl.ac.uk">UCL</a>, where I worked with <a href="https://research.ibm.com">IBM Research</a> on using large language models to refactor legacy code.</p>
-        <p>As an engineer, I enjoy tackling complex problems at the intersection of systems, automation, and AI. Whether it’s modernising codebases, building developer tools, or turning research into production, my goal is to create software that’s scalable, reliable, and genuinely impactful.</p>
-        <p>I’m always happy to meet new people: to share what I’m working on, hear what others are building, and learn from teams and startups trying new things. If you have an idea in mind or just want to chat, feel free to reach out.</p>
+        <p>As an engineer, I enjoy tackling complex problems at the intersection of systems, automation, and AI, whether it’s modernising codebases, building developer tools, or turning research into production. My goal is to create scalable, reliable, and impactful software while connecting with people who share a passion for building and exploring new ideas. I’m always open to exchanging ideas, learning from others, and collaborating on interesting projects, so feel free to reach out!</p>
         <p>Outside of work, you’ll find me watching movies, trying out new games, or grinding competitive matches in <a href="https://playvalorant.com/">Valorant</a>.<PixelIcon name="controller" accent /></p>
       </div>
     </section>
@@ -111,7 +110,7 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
     /* The heading stays beside the four paragraphs as they scroll past. */
     .about .band-h { position: sticky; top: 104px; align-self: start; }
   }
-  /* Four paragraphs, all at the size of the opening one. */
+  /* Three paragraphs, all at the size of the opening one. */
   .about-text { display: grid; gap: var(--space-4); }
   .about-text p { font: 400 clamp(1.375rem, 1.15rem + 1vw, 1.875rem)/1.3 var(--font-serif); letter-spacing: -0.01em; text-wrap: pretty; }
 
