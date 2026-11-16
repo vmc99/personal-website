@@ -1,16 +1,18 @@
 // Where Vamsi has worked and studied, from the live site's data, updated with his answers of
-// 14 November 2026. Keep employer, client and university relationships exact (DESIGN.md).
-// `start` and `end` are 'YYYY-MM' and drive the log strip beside each entry; `end: null` is now.
-// `placeholder` marks an entry whose details are still to come; it renders highlighted and blocks release.
+// 14 and 16 November 2026. Just the place, role, team, dates and location: what the work involved
+// is on LinkedIn and the résumé. Keep employer, client and university relationships exact (DESIGN.md).
+// `start` and `end` are 'YYYY-MM' and draw the months in the strip beside each entry; `end: null`
+// is now. `placeholder` marks an entry with something still to confirm; its dates render
+// highlighted and block release.
 
 export type Entry = {
   org: string;
   role: string;
+  team?: string;
   when: string;
   where: string;
   start: string;
   end: string | null;
-  note?: string;
   url?: string;
   placeholder?: string;
 };
@@ -18,50 +20,19 @@ export type Entry = {
 export const experience: Entry[] = [
   {
     org: 'AECOM',
-    role: 'Software Engineer, AI for engineering',
+    role: 'Software Engineer',
+    team: 'AI for engineering',
     when: '2025 to now',
     where: 'London',
     start: '2025-10', // not confirmed
     end: null,
     url: 'https://aecom.com',
-    placeholder: 'AECOM: exact title, start date and what can be said publicly about the work',
+    placeholder: 'AECOM: start month (the strip assumes October 2025)',
   },
-  {
-    org: 'IBM Research with UCL',
-    role: 'Software Engineer',
-    when: 'Jun to Sep 2025',
-    where: 'London',
-    start: '2025-06',
-    end: '2025-09',
-    note: 'Designed the architecture for an AI-driven system that remediates legacy code: agentic workflows in LangGraph, vLLM for inference, JaCoCo for test coverage.',
-  },
-  {
-    org: 'University College London',
-    role: 'Computer Science Student Ambassador',
-    when: 'Jan to Sep 2025',
-    where: 'London',
-    start: '2025-01',
-    end: '2025-09',
-    note: 'Spoke for UCL at outreach events and helped run workshops and seminars.',
-  },
-  {
-    org: 'Accenture, client: Cigna',
-    role: 'Associate Software Engineer',
-    when: 'Aug 2022 to May 2024',
-    where: 'Hyderabad',
-    start: '2022-08',
-    end: '2024-05',
-    note: 'Built an automated claims workflow that works out payments across pharmacy claims, with the test strategy and ETL automation around it, on AWS.',
-  },
-  {
-    org: 'Blobcity',
-    role: 'AI Intern',
-    when: 'Jul to Sep 2021',
-    where: 'Remote',
-    start: '2021-07',
-    end: '2021-09',
-    note: 'Wrote machine learning and deep learning model templates with the data science team, published on GitHub.',
-  },
+  { org: 'IBM Research with UCL', role: 'Software Engineer', when: 'Jun to Sep 2025', where: 'London', start: '2025-06', end: '2025-09' },
+  { org: 'University College London', role: 'Computer Science Student Ambassador', when: 'Jan to Sep 2025', where: 'London', start: '2025-01', end: '2025-09' },
+  { org: 'Accenture', role: 'Associate Software Engineer', team: 'Client: Cigna', when: 'Aug 2022 to May 2024', where: 'Hyderabad', start: '2022-08', end: '2024-05' },
+  { org: 'Blobcity', role: 'AI Intern', when: 'Jul to Sep 2021', where: 'Remote', start: '2021-07', end: '2021-09' },
 ];
 
 export const education: Entry[] = [

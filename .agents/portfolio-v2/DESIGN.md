@@ -114,13 +114,15 @@ Sticky header with the mark and five links (About, Work, Blog, Contact, Résumé
 
 Restructured 16 November 2026 at Vamsi's request: About straight after the hero, and section headings in his own first-person wording from the old site rather than résumé labels.
 
-1. **Hero.** Headline from Vamsi's own line: "I design, build and automate things." A supporting sentence with name, role and the most recent work. Two actions: the work, email. The owl in the cell field (see below).
-2. **About me.** Heading beside the text on wide screens (the hero's 5:7 split). A larger serif opening paragraph, then two short columns: background, and what he works in day to day (written as prose, no logo wall), plus films, games and Valorant. Résumé and email links.
+All copy about Vamsi is in the first person, on both halves of the site (16 November 2026). Page titles and article bylines keep his full name.
+
+1. **Hero.** Headline: "I like to design, build and automate things." Then "Hi, I'm Vamsi, a software engineer" and what the page holds; no company or team here, since About me says it. Two actions: the work, email. The owl in the cell field (see below).
+2. **About me.** Heading beside the text on wide screens (the hero's 5:7 split), pinned while the text scrolls. Four paragraphs, all at the larger serif size, in Vamsi's wording: where he works and studied; what he enjoys building; that he is always happy to meet people, share work and learn from others (not job-seeking); films, games and Valorant, ending with a game controller drawn in cells (the old site's emoji, redrawn; no emoji icons). No résumé or email links here; the header and contact band have them.
 3. **Things I've built.** The two colour fields, Anti-Pattern Resolutor and Chameleon, each linking to its case study at `/work/<slug>/`. Then "And some smaller ones": the other projects as rows with a one-line description and their stack.
-4. **Where I've worked.** One row per place: name in the serif, role, dates and place, and beside it a strip of cells on a shared time axis from 2018, one cell per quarter, filled while he was there, with a one-line note under it. Keep employer, client and university relationships exact ("Accenture, client: Cigna"; "IBM Research with UCL").
-5. **Where I've studied.** The same rows and axis, in the lighter tonal green, so the two sections line up.
+4. **Where I've worked.** One row per place: name in the serif, role and team, dates and place. No description of the work (LinkedIn and the résumé have it). Beside it a strip of months covering only that entry's own years: one row of twelve cells per calendar year, the year under it, the months there filled; a current role grows a cell a month (counted at build) with its latest month ringed. It never needs rescaling as years pass, unlike the earlier shared axis from 2018, which shrank every cell as it grew. Keep employer, client and university relationships exact ("Accenture", team "Client: Cigna"; "IBM Research with UCL").
+5. **Where I've studied.** The same rows and strips, in the lighter tonal green.
 6. **What I've been writing.** Two or three real posts, linking to `/blog/`. Omitted until two real posts exist.
-7. **Contact.** The inverse band: email, résumé, GitHub, LinkedIn.
+7. **Contact.** The inverse band: email, résumé, GitHub, LinkedIn, X (@vamsi_mukkamala, also in the share-card tags), spaced rather than dotted so a wrapped line never starts with a separator.
 
 ### Hero, mark, header, footer, intro and blog landing: decided (updated 14 November 2026)
 

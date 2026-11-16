@@ -6,7 +6,7 @@ export const site = {
   email: 'hello@mvamsi.com',
   blog: {
     name: 'Terminal Logs',
-    description: 'A working log by Vamsi Mukkamala: software engineering, AI agents and whatever he is building this month.',
+    description: 'I’m Vamsi, and this is my working log: software engineering, AI agents and automation, the things I build and what I learn along the way.',
   },
 };
 
@@ -31,7 +31,9 @@ export const analytics = {
 export const social = [
   { label: 'GitHub', href: 'https://github.com/vmc99' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vmc99' },
+  { label: 'X (Twitter)', href: 'https://x.com/vamsi_mukkamala' },
 ];
+export const xHandle = '@vamsi_mukkamala';
 
 // In page order. On small screens these collapse into the menu; the theme button stays out.
 export const portfolioNav = [

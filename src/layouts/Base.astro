@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Intro from '../components/Intro.astro';
 import Analytics from '../components/Analytics.astro';
-import { site } from '../site';
+import { site, xHandle } from '../site';
 // Only the two first-paint faces are preloaded: the serif roman and the sans, Latin subset.
 import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 import sansUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
@@ -74,6 +74,8 @@ const ogImage = new URL(image ?? (half === 'blog' ? '/og/blog.png' : '/og/home.p
     <meta property="og:image:alt" content={title} />
     <meta property="og:site_name" content={half === 'blog' ? site.blog.name : site.author} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={xHandle} />
+    <meta name="twitter:creator" content={xHandle} />
     <slot name="head" />
   </head>
   <body data-half={half}>

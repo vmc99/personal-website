@@ -1,49 +1,55 @@
 ---
-// "Where I've worked" and "Where I've studied": one row per place, each with a strip of cells on a
-// shared time axis, one cell per quarter, filled while Vamsi was there. The Logbook motif again:
-// cells on a grid, filled in over time. Both sections use the same axis so their strips line up.
-// The strip is decorative; the dates are in the text.
+// "Where I've worked" and "Where I've studied": one row per place, with the place, role and team,
+// the dates and location, and a strip of months beside it. The strip covers only that entry's own
+// years, one row of twelve cells per calendar year with the year under it, the months there filled.
+// It never needs rescaling as years pass, and a current role grows by one cell a month (counted at
+// build time), its latest month ringed. The strip is decorative; the dates are in the text.
 import Placeholder from './Placeholder.astro';
 import type { Entry } from '../data/experience';
 
 interface Props {
   entries: Entry[];
   tone?: 'work' | 'study';
-  axis?: boolean; // show the year labels above the first row
 }
-const { entries, tone = 'work', axis = false } = Astro.props;
+const { entries, tone = 'work' } = Astro.props;
 
-const FROM = 2018;
 const now = new Date();
-const TO = now.getUTCFullYear();
-const years = Array.from({ length: TO - FROM + 1 }, (_, i) => FROM + i);
-const q = (ym: string) => { const [y, m] = ym.split('-').map(Number); return (y - FROM) * 4 + Math.floor((m - 1) / 3); };
-const nowQ = (TO - FROM) * 4 + Math.floor(now.getUTCMonth() / 3);
-const total = years.length * 4;
-const cells = (e: Entry) => {
-  const a = q(e.start), b = e.end ? q(e.end) : nowQ;
-  return Array.from({ length: total }, (_, i) => (i > nowQ ? 'future' : i >= a && i <= b ? 'on' : ''));
+const nowKey = now.getUTCFullYear() * 12 + now.getUTCMonth();
+const key = (ym: string) => { const [y, m] = ym.split('-').map(Number); return y * 12 + (m - 1); };
+const years = (e: Entry) => {
+  const a = key(e.start), b = e.end ? key(e.end) : nowKey;
+  const out = [];
+  for (let y = Math.floor(a / 12); y <= Math.floor(b / 12); y++) {
+    out.push({
+      year: y,
+      months: Array.from({ length: 12 }, (_, m) => {
+        const k = y * 12 + m;
+        if (k > nowKey) return 'future';
+        if (k < a || k > b) return '';
+        return !e.end && k === nowKey ? 'on now' : 'on';
+      }),
+    });
+  }
+  return out;
 };
 ---
 <ol class:list={['log-rows', tone]}>
-  {entries.map((e, i) => (
+  {entries.map((e) => (
     <li>
       <div class="who">
         <h3>{e.url ? <a href={e.url}>{e.org}</a> : e.org}</h3>
-        <p class="role">{e.role}</p>
-        <p class="when">{e.when} · {e.where}</p>
+        <p class="role">{e.role}{e.team && <span class="team"> · {e.team}</span>}</p>
+        <p class="when">
+          {e.placeholder ? <Placeholder note={e.placeholder}>{e.when}</Placeholder> : e.when} · {e.where}
+        </p>
       </div>
-      <div class="what">
-        {axis && i === 0 && (
-          <div class="axis" aria-hidden="true" style={`--years:${years.length}`}>
-            {years.map((y) => <span>’{String(y).slice(2)}</span>)}
+      <div class="strip" aria-hidden="true">
+        {years(e).map((y) => (
+          <div class="yr">
+            <div class="months">{y.months.map((c) => <i class={c || undefined}></i>)}</div>
+            <span>{y.year}</span>
           </div>
-        )}
-        <div class="strip" aria-hidden="true" style={`--n:${total}`}>
-          {cells(e).map((c) => <i class={c || undefined}></i>)}
-        </div>
-        {e.note && <p class="note">{e.note}</p>}
-        {e.placeholder && <p class="note"><Placeholder note={e.placeholder}>Details to come.</Placeholder></p>}
+        ))}
       </div>
     </li>
   ))}
@@ -51,7 +57,7 @@ const cells = (e: Entry) => {
 
 <style>
   .log-rows { list-style: none; padding: 0; margin: 0; }
-  li { display: grid; gap: var(--space-3) var(--space-6); padding-block: var(--space-4); align-items: start; }
+  li { display: grid; gap: var(--space-3) var(--space-6); padding-block: var(--space-4); align-items: center; }
   li + li { border-top: 1px solid var(--line); }
   @media (min-width: 900px) { li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 
@@ -59,19 +65,19 @@ const cells = (e: Entry) => {
   h3 a { color: inherit; text-decoration: none; }
   h3 a:hover { color: var(--accent); }
   .role { margin-top: 6px; }
-  .when { font-size: var(--step-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .team { color: var(--muted); }
+  .when { font-size: var(--step-small); color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
 
-  .what { display: grid; gap: var(--space-2); }
-  .strip { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: clamp(1px, 0.25vw, 3px); }
-  .strip i { aspect-ratio: 1; border-radius: 2px; background: var(--cell-idle); }
-  .strip i.on { background: var(--accent); }
-  .study .strip i.on { background: var(--t2); }
-  .strip i.future { background: transparent; }
-  .axis {
-    display: grid; grid-template-columns: repeat(var(--years), 1fr);
-    font-size: var(--step-small); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums;
-  }
-  .note { color: var(--muted); max-width: 62ch; }
-  /* In the first row the strip sits under the year labels; nudge the name down to meet it. */
-  @media (min-width: 900px) { li:first-child:has(.axis) .who { padding-top: calc(var(--step-small) + var(--space-2)); } }
+  /* Years side by side, wrapping onto a new line when they run out of room. */
+  .strip { display: flex; flex-wrap: wrap; gap: var(--space-3) 10px; }
+  .yr { display: grid; gap: 6px; }
+  /* Sized so five years sit on one line beside the text on a laptop screen. */
+  .months { display: grid; grid-template-columns: repeat(12, var(--c)); gap: 2px; --c: clamp(6px, 0.6vw, 8px); }
+  .months i { width: var(--c); height: var(--c); border-radius: 1.5px; background: var(--cell-idle); }
+  .months i.on { background: var(--accent); }
+  .study .months i.on { background: var(--t2); }
+  .months i.future { background: transparent; }
+  /* The current month of a current role: ringed, the cell still being filled in. */
+  .months i.now { outline: 1.5px solid var(--accent); outline-offset: 1.5px; }
+  .yr span { font-size: var(--step-small); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
