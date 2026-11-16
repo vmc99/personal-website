@@ -1,18 +1,27 @@
 ---
 // A map drawn in cells, for marking where things happened: outbreaks, earthquakes, floods,
-// launch sites, ground stations. The land comes from Natural Earth's 1:110m outlines (public
-// domain, via the world-atlas package) and is turned into cells at build time; nothing but the
-// finished SVG reaches the reader. Each point fills its cell in one of three tones, the activity
-// map's greens (level 1 to 3), with a halo of lighter cells around levels 2 and 3, and every point
-// is also listed in text under the map.
-// MDX: <CellMap points={[{ lat: 0.14, lon: 29.29, label: 'Butembo', note: 'First cases', level: 3 }]}
-//        legend={['Suspected', 'Probable', 'Confirmed']} caption="…" />
-// `region` ({ north, south, west, east } in degrees) shows part of the world; `step` sets the size
-// of one cell in degrees (4 for the whole world; a region picks a size that gives about 60 columns).
+// launch sites, ground stations. Country outlines come from Natural Earth (public domain, via the
+// world-atlas package: 1:110m for the world, 1:50m when zoomed in) and are turned into cells at
+// build time; nothing but the finished SVG reaches the reader.
+//
+// Each place is a marked cell with a thin ring, its name beside it on wider screens, and a soft
+// glow over the land around it that fades with distance (wider and stronger for level 2 and 3).
+// Every place is also listed in text under the map.
+//
+// MDX, the whole world:
+//   <CellMap points={[{ lat: 35.43, lon: -116.89, label: 'Goldstone', note: 'California' }]} />
+// Zoomed to one or more countries, which are shaded (names as people write them: "Democratic
+// Republic of the Congo", "DRC", "USA", "UK", or ISO 3166 numeric codes such as "180"):
+//   <CellMap country="Democratic Republic of the Congo" points={[{ lat: 0.14, lon: 29.29, label: 'Butembo', level: 3 }]} />
+// Any box of the world, in degrees:
+//   <CellMap region={{ north: 15, south: -15, west: 5, east: 45 }} points={…} />
+// Points: lat, lon, label, optional note, level (1 to 3, default 3), side ('left' or 'right' for
+// the name). Also: legend (names for the three levels), caption, labels={false} to keep names off
+// the map, step (degrees of latitude per cell; 4 for the world, about 72 columns when zoomed).
 import { feature } from 'topojson-client';
-import { geoContains } from 'd3-geo';
-import type { Topology, GeometryCollection } from 'topojson-specification';
-import landTopo from 'world-atlas/land-110m.json';
+import { geoArea, geoBounds, geoContains } from 'd3-geo';
+import world110 from 'world-atlas/countries-110m.json';
+import world50 from 'world-atlas/countries-50m.json';
 
 interface Point {
   lat: number;
@@ -20,62 +29,165 @@ interface Point {
   label: string;
   note?: string;
   level?: 1 | 2 | 3;
+  side?: 'left' | 'right';
 }
 interface Props {
   points: Point[];
   caption?: string;
   legend?: [string, string, string];
+  country?: string | string[];
   region?: { north: number; south: number; west: number; east: number };
   step?: number;
+  labels?: boolean;
 }
-const { points, caption, legend, region } = Astro.props;
-const { north, south, west, east } = region ?? { north: 84, south: -58, west: -180, east: 180 };
-const step = Astro.props.step ?? (region ? Math.max(0.5, Math.round(((east - west) / 60) * 2) / 2) : 4);
-const cols = Math.round((east - west) / step);
-const rows = Math.round((north - south) / step);
+const { points, caption, legend, country, region, labels = true } = Astro.props;
 
-// Land cells, cached per grid so several maps on one page or site build share the work.
-const topo = landTopo as unknown as Topology<{ land: GeometryCollection }>;
-const land = feature(topo, topo.objects.land);
-const cache = ((globalThis as any).__cellmapCache ??= new Map<string, boolean[]>());
-const key = `${north},${south},${west},${east},${step}`;
-let mask: boolean[] = cache.get(key);
-if (!mask) {
-  mask = [];
+// ---------- Countries ----------
+type Feat = { type: 'Feature'; id?: string; properties: { name: string }; geometry: any };
+const load = (topo: any): Feat[] => (feature(topo, topo.objects.countries) as any).features;
+const zoomed = !!(country || region);
+const countries = load(zoomed ? world50 : world110);
+
+// Natural Earth abbreviates names ("Dem. Rep. Congo", "S. Sudan"); compare expanded, simplified forms.
+const ABBR: Record<string, string> = {
+  dem: 'democratic', rep: 'republic', is: 'islands', i: 'island', eq: 'equatorial', s: 'south', n: 'north',
+  w: 'western', st: 'saint', herz: 'herzegovina', fr: 'french', br: 'british', geo: 'georgia',
+  barb: 'barbuda', gren: 'grenadines', ter: 'territory', vin: 'vincent',
+};
+const ALIAS: Record<string, string> = {
+  usa: 'United States of America', us: 'United States of America', 'united states': 'United States of America',
+  uk: 'United Kingdom', britain: 'United Kingdom', 'great britain': 'United Kingdom',
+  drc: 'Dem. Rep. Congo', 'dr congo': 'Dem. Rep. Congo', 'republic of the congo': 'Congo', 'congo brazzaville': 'Congo',
+  'ivory coast': "Côte d'Ivoire", 'czech republic': 'Czechia', burma: 'Myanmar', turkiye: 'Turkey',
+  'north macedonia': 'Macedonia', swaziland: 'eSwatini',
+};
+const norm = (s: string) =>
+  s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .split(/[^a-z0-9]+/).filter(Boolean).map((w) => ABBR[w] ?? w)
+    .filter((w) => !['the', 'of', 'and'].includes(w)).join(' ');
+function findCountry(q: string): number {
+  const query = ALIAS[q.trim().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()] ?? q;
+  const i = countries.findIndex((c) => c.id === query || norm(c.properties.name) === norm(query));
+  if (i < 0) {
+    const near = countries.map((c) => c.properties.name).filter((n) => norm(n).includes(norm(q).split(' ')[0] ?? '')).slice(0, 6);
+    throw new Error(`CellMap: no country called "${q}".${near.length ? ` Close: ${near.join(', ')}.` : ''}`);
+  }
+  return i;
+}
+const chosen = new Set((country ? [country].flat() : []).map(findCountry));
+
+// ---------- The grid ----------
+// The world is a plain longitude-latitude grid. A zoomed map corrects longitude for its latitude
+// (cells are square on the ground there), keeps at least a 1.4:1 shape, and pads the countries a
+// little. It frames the countries' main landmasses, pieces of at least 0.5% of each country's
+// largest (so Tasmania counts for Australia but Macquarie Island, far to the south, does not),
+// and always the places marked.
+let north = 84, south = -58, west = -180, east = 180;
+if (region) ({ north, south, west, east } = region);
+else if (chosen.size) {
+  const parts = [...chosen].flatMap((i) => {
+    const g = countries[i].geometry;
+    const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((coordinates: any) => ({ type: 'Polygon', coordinates }));
+    const areas = polys.map((p: any) => geoArea(p));
+    const largest = Math.max(...areas);
+    return polys.filter((_: any, j: number) => areas[j] >= largest * 0.005);
+  });
+  const places = points.map((p) => ({ type: 'Point', coordinates: [p.lon, p.lat] }));
+  const [[w, s], [e, n]] = geoBounds({ type: 'GeometryCollection', geometries: [...parts, ...places] } as any);
+  const east0 = e < w ? e + 360 : e; // crosses the 180th meridian
+  const padLon = Math.max(1.5, (east0 - w) * 0.1), padLat = Math.max(1.5, (n - s) * 0.1);
+  [west, east, south, north] = [w - padLon, east0 + padLon, Math.max(-85, s - padLat), Math.min(85, n + padLat)];
+}
+const k = zoomed ? Math.cos((((north + south) / 2) * Math.PI) / 180) : 1;
+if (chosen.size && !region && ((east - west) * k) / (north - south) < 1.4) {
+  const mid = (east + west) / 2, half = (1.4 * (north - south)) / k / 2;
+  [west, east] = [mid - half, mid + half];
+}
+const latStep = Astro.props.step ?? (zoomed ? ((east - west) / 72) * k : 4);
+const lonStep = latStep / k;
+const cols = Math.max(1, Math.round((east - west) / lonStep));
+const rows = Math.max(1, Math.round((north - south) / latStep));
+const lonAt = (c: number) => ((((west + (c + 0.5) * lonStep) + 540) % 360) - 180);
+const latAt = (r: number) => north - (r + 0.5) * latStep;
+
+// Which country each cell's centre falls in (-1 for sea), with each polygon's box checked first.
+// Cached per grid, so several maps share the work within one build.
+const cache = ((globalThis as any).__cellmapCache ??= new Map<string, Int16Array>());
+const key = `${zoomed ? 50 : 110}:${north},${south},${west},${east},${latStep}`;
+let owner: Int16Array = cache.get(key);
+if (!owner) {
+  const polys: { ci: number; geo: any; b: number[][] }[] = [];
+  countries.forEach((c, ci) => {
+    const g = c.geometry;
+    if (!g) return;
+    for (const coords of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+      const geo = { type: 'Polygon', coordinates: coords };
+      polys.push({ ci, geo, b: geoBounds(geo as any) });
+    }
+  });
+  const inBox = (b: number[][], lon: number, lat: number) =>
+    lat >= b[0][1] && lat <= b[1][1] && (b[0][0] <= b[1][0] ? lon >= b[0][0] && lon <= b[1][0] : lon >= b[0][0] || lon <= b[1][0]);
+  owner = new Int16Array(rows * cols).fill(-1);
   for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) mask.push(geoContains(land, [west + (c + 0.5) * step, north - (r + 0.5) * step]));
-  cache.set(key, mask);
+    for (let c = 0; c < cols; c++) {
+      const lon = lonAt(c), lat = latAt(r);
+      const hit = polys.find((p) => inBox(p.b, lon, lat) && geoContains(p.geo, [lon, lat]));
+      if (hit) owner[r * cols + c] = hit.ci;
+    }
+  cache.set(key, owner);
 }
 
-// Points to cells. A halo of lighter cells sits under each point of level 2 (four neighbours) or
-// 3 (eight neighbours); points are drawn last so they always show, over land or sea.
-const at = (p: Point) => ({ c: Math.floor((p.lon - west) / step), r: Math.floor((north - p.lat) / step) });
-const inside = (c: number, r: number) => c >= 0 && c < cols && r >= 0 && r < rows;
-const marks = points.map((p) => ({ ...p, level: p.level ?? 3, ...at(p) })).filter((m) => inside(m.c, m.r));
-const halo = new Set<string>();
+// ---------- Places ----------
+// A place outside the map's box is left off the map (it is still listed below it).
+const marks = points
+  .map((p) => ({ ...p, level: p.level ?? 3, c: Math.floor(((((p.lon - west) % 360) + 360) % 360) / lonStep), r: Math.floor((north - p.lat) / latStep) }))
+  .filter((m) => m.c >= 0 && m.c < cols && m.r >= 0 && m.r < rows);
+const taken = new Set(marks.map((m) => m.r * cols + m.c));
+// The glow: land cells near a place, in six steps of strength that fall off with distance.
+const REACH = { 1: [1.8, 0.55], 2: [2.8, 0.8], 3: [3.8, 1] } as const;
+const glow = new Map<number, number>();
 for (const m of marks) {
-  if (m.level < 2) continue;
-  for (let dr = -1; dr <= 1; dr++)
-    for (let dc = -1; dc <= 1; dc++) {
-      if ((dr === 0 && dc === 0) || (m.level === 2 && dr !== 0 && dc !== 0)) continue;
-      if (inside(m.c + dc, m.r + dr)) halo.add(`${m.c + dc},${m.r + dr}`);
+  const [reach, strength] = REACH[m.level];
+  const span = Math.ceil(reach);
+  for (let dr = -span; dr <= span; dr++)
+    for (let dc = -span; dc <= span; dc++) {
+      const r = m.r + dr, c = m.c + dc, i = r * cols + c, d = Math.hypot(dr, dc);
+      if (d === 0 || d >= reach || r < 0 || r >= rows || c < 0 || c >= cols || owner[i] < 0) continue;
+      const g = Math.ceil(strength * (1 - d / reach) * 6);
+      if (g > (glow.get(i) ?? 0)) glow.set(i, g);
     }
 }
-const taken = new Set(marks.map((m) => `${m.c},${m.r}`));
-const label = `Map of ${points.length} ${points.length === 1 ? 'place' : 'places'}: ${points.map((p) => p.label).join(', ')}.`;
+const W = cols * 10, H = rows * 10;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const label = `Map of ${points.length} ${points.length === 1 ? 'place' : 'places'}${country ? ` in ${[country].flat().join(', ')}` : ''}: ${points.map((p) => p.label).join(', ')}.`;
 ---
 <figure class="cellmap">
-  <svg viewBox={`0 0 ${cols * 10} ${rows * 10}`} role="img" aria-label={label}>
-    {mask.map((isLand, i) => {
-      const c = i % cols, r = Math.floor(i / cols), k = `${c},${r}`;
-      if (taken.has(k)) return null;
-      if (halo.has(k)) return <rect class="halo" x={c * 10} y={r * 10} width="8" height="8" rx="1.6" />;
-      return isLand ? <rect class="land" x={c * 10} y={r * 10} width="8" height="8" rx="1.6" /> : null;
-    })}
-    {marks.map((m) => (
-      <rect class={`pt l${m.level}`} x={m.c * 10} y={m.r * 10} width="8" height="8" rx="1.6"><title>{m.note ? `${m.label}: ${m.note}` : m.label}</title></rect>
-    ))}
-  </svg>
+  <div class="cm-map">
+    <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={label}>
+      {Array.from(owner, (ci, i) => {
+        if (ci < 0 || taken.has(i)) return null;
+        const g = glow.get(i);
+        const base = chosen.has(ci) ? 'land in' : 'land';
+        const cls = g ? `${base} g${g}` : base;
+        return <rect class={cls} x={(i % cols) * 10} y={Math.floor(i / cols) * 10} width="8" height="8" rx="1.6" />;
+      })}
+      {marks.map((m) => (
+        <g class={`pt l${m.level}`}>
+          <title>{m.note ? `${m.label}: ${m.note}` : m.label}</title>
+          <rect class="ring" x={m.c * 10 - 3.5} y={m.r * 10 - 3.5} width="15" height="15" rx="3.5" />
+          <rect class="dot" x={m.c * 10} y={m.r * 10} width="8" height="8" rx="1.6" />
+        </g>
+      ))}
+    </svg>
+    {labels && (
+      <ul class="cm-names" aria-hidden="true">
+        {marks.map((m) => {
+          const side = m.side ?? (m.c / cols > 0.75 ? 'left' : 'right');
+          return <li class={side} style={`left: ${pct(m.c * 10 + 8, W + 8)}; top: ${pct(m.r * 10 + 8, H + 8)}`}>{m.label}</li>;
+        })}
+      </ul>
+    )}
+  </div>
   {legend && (
     <ul class="cm-legend" aria-label="Key">
       {legend.map((l, i) => <li><i class={`sw l${i + 1}`}></i>{l}</li>)}
@@ -90,18 +202,43 @@ const label = `Map of ${points.length} ${points.length === 1 ? 'place' : 'places
 </figure>
 
 <style>
-  .cellmap { margin-block: 1.8em; }
-  svg { display: block; width: 100%; height: auto; }
-  .land { fill: color-mix(in oklab, var(--ink) 13%, transparent); }
-  .halo { fill: var(--t1); }
-  .pt.l1, .sw.l1 { fill: var(--t2); background: var(--t2); }
-  .pt.l2, .sw.l2 { fill: color-mix(in oklab, var(--accent) 84%, var(--t2)); background: color-mix(in oklab, var(--accent) 84%, var(--t2)); }
-  .pt.l3, .sw.l3 { fill: var(--accent); background: var(--accent); }
+  .cellmap {
+    --land: color-mix(in oklab, var(--ink) 13%, var(--ground));
+    --land-in: color-mix(in oklab, var(--ink) 24%, var(--ground));
+    margin-block: 1.8em;
+  }
+  .cm-map { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* Land, a shaded country, and the glow around a place, mixed into whichever land it falls on. */
+  .land { --base: var(--land); fill: var(--base); }
+  .land.in { --base: var(--land-in); }
+  .g1 { fill: color-mix(in oklab, var(--accent) 14%, var(--base)); }
+  .g2 { fill: color-mix(in oklab, var(--accent) 24%, var(--base)); }
+  .g3 { fill: color-mix(in oklab, var(--accent) 36%, var(--base)); }
+  .g4 { fill: color-mix(in oklab, var(--accent) 50%, var(--base)); }
+  .g5 { fill: color-mix(in oklab, var(--accent) 66%, var(--base)); }
+  .g6 { fill: color-mix(in oklab, var(--accent) 82%, var(--base)); }
+  /* A place: its cell and a thin ring, in its level's tone. */
+  .pt { --tone: var(--accent); }
+  .pt.l1, .sw.l1 { --tone: var(--t2); }
+  .pt.l2, .sw.l2 { --tone: color-mix(in oklab, var(--accent) 84%, var(--t2)); }
+  .dot { fill: var(--tone); }
+  .ring { fill: none; stroke: var(--tone); stroke-width: 1.5; }
+  .sw { background: var(--tone, var(--accent)); }
+  /* Names beside the places, on wider screens; the list below always has them. */
+  .cm-names { list-style: none; margin: 0; padding: 0; }
+  .cm-names li {
+    position: absolute; transform: translate(10px, -50%); margin: 0;
+    font: 500 0.75rem/1 var(--font-sans); color: var(--ink); white-space: nowrap;
+    background: var(--ground); padding: 3px 6px; border-radius: var(--radius); pointer-events: none;
+  }
+  .cm-names li.left { transform: translate(calc(-100% - 10px), -50%); }
+  @media (max-width: 640px) { .cm-names { display: none; } }
   .cm-legend, .cm-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; font: 400 var(--step-small)/1.4 var(--font-sans); }
   .cm-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); color: var(--muted); }
   .cm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--space-2) var(--space-4); }
   .cm-list strong { font-weight: 600; }
-  li { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; }
+  .cm-legend li, .cm-list li { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; }
   .sw { flex: none; width: 9px; height: 9px; border-radius: 2px; transform: translateY(1px); }
   figcaption { font: 400 var(--step-small)/1.4 var(--font-sans); color: var(--muted); margin-top: var(--space-3); }
 </style>
