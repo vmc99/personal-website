@@ -1,6 +1,7 @@
 ---
-// An image with a caption in a post (MDX), in the reading column. `wide` fills the column's width;
-// otherwise the image is held to 80% of the window's height (right for portraits and small screenshots).
+// An image with a caption in a post (MDX). `wide` starts on the text's left edge and runs on to the
+// 58rem edge on wide screens; otherwise it stays in the reading column, held to 80% of the window's
+// height (right for portraits and small screenshots).
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -11,9 +12,9 @@ interface Props {
   wide?: boolean;
 }
 const { src, alt, caption, wide = false } = Astro.props;
-const sizes = '(min-width: 760px) 42rem, 100vw';
+const sizes = wide ? '(min-width: 1120px) 58rem, 100vw' : '(min-width: 760px) 42rem, 100vw';
 ---
 <figure class:list={{ wide }}>
-  <Image src={src} alt={alt} widths={[480, 720, 1000, 1344]} sizes={sizes} />
+  <Image src={src} alt={alt} widths={wide ? [640, 960, 1400, 1856] : [480, 720, 1000, 1344]} sizes={sizes} />
   {caption && <figcaption set:html={caption} />}
 </figure>

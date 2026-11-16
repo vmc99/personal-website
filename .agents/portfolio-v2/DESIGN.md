@@ -30,7 +30,7 @@ Unchanged: Astro, Light / Dark / System, GSAP as the animation engine, the portf
 
 **The idea.** Vamsi already owns two marks that are the same shape: the logo (a V drawn from five dots) and the posting-activity heatmap he built for the Hugo blog. Both are cells on a grid, filled in over time, which is what a log is. Logbook makes that the single motif: the logo, the hero graphic, the blog's activity map, and the generated cover for any post that has no artwork are all the same cell grid.
 
-**What it borrows from the Anthropic pages Vamsi likes.** The structure: a serif for titles and long reading, a calm off-white reading surface, a narrow text column that figures and code share, quiet metadata, solid colour blocks for featured items, captioned diagrams.
+**What it borrows from the Anthropic pages Vamsi likes.** The structure: a serif for titles and long reading, a calm off-white reading surface, a narrow text column with wider figures and code that share its left edge, quiet metadata, solid colour blocks for featured items, captioned diagrams.
 
 **What it does not borrow.** Anthropic's identity: the cream ground with a clay accent, and their typefaces. That combination is also the most copied look of the last two years. Logbook uses a low-chroma stone ground, a deep green ink accent taken from terminal phosphor, and a set of four field colours.
 
@@ -98,7 +98,7 @@ Article prose is the one extra setting: Newsreader at `clamp(1.1875rem, 1.1rem +
 ### Layout
 
 - Page width 1240px, gutters `clamp(20px, 4vw, 48px)`.
-- Reading column 42rem (about 68 characters of prose); code, figures, diagrams, tables and video keep its edges (16 November 2026; they used to break out to 58rem). The wide edge, 58rem, is for an article's title, cover artwork and end matter.
+- Reading column 42rem (about 68 characters of prose). In an article everything starts on one left edge; code, wide figures, tables, video, artwork and the end matter run on to 58rem on the right (16 November 2026; before, they broke out on both sides of a centred column).
 - Spacing scale: 4, 8, 16, 24, 40, 64, 104, 168px.
 - Left-anchored compositions. Vary the layout between sections.
 - Figures are inline SVG drawn with the tokens so they follow the theme. Never invert images. A diagram wider than the phone column needs a stacked variant or horizontal scroll; the preview simply scales its diagram down, which is too small at 390px.

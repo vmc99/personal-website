@@ -3,8 +3,8 @@
 // Both open with the post's colour field: its topic colour, the meta line, a large serif title,
 // the dek, and either the generated cell cover or, when the post has artwork, the image set
 // across the field's bottom edge. It is the same block as the lead story on the blog landing,
-// so one becomes the other on navigation. The title aligns with the wide (58rem) edge, as do
-// the cover artwork and end matter; prose, code and figures run in the 42rem column inside it.
+// so one becomes the other on navigation. Everything starts on one left edge: title, text,
+// code, figures, artwork, end matter. Text stops at 42rem; code, wide figures and artwork run to 58rem.
 //   technical: the field at page width.
 //   feature:   the field edge to edge, a display-size title, larger section openers, pull quotes.
 // Then: series box (if the post is in one), contents, prose, and the end matter: copy link,
@@ -166,7 +166,7 @@ const jsonLd = {
 
   // The table of contents starts closed where it sits above the article.
   const details = document.querySelector<HTMLDetailsElement>('.toc details');
-  if (details && !matchMedia('(min-width: 1360px)').matches) details.open = false;
+  if (details && !matchMedia('(min-width: 1420px)').matches) details.open = false;
 
   // The contents mark the section being read: the last heading above a line a quarter of the way
   // down the window, or the last one once the page is scrolled to the end.
