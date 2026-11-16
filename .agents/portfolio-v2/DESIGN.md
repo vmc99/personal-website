@@ -232,6 +232,6 @@ Answered 14 November 2026.
 
 Build with clearly marked placeholder copy for these; none of it may ship as written.
 
-- AECOM: start date, exact title, and what may be said publicly about the work.
+- ~~AECOM: start date, exact title, and what may be said publicly about the work.~~ Settled 16 November 2026: Software Engineer, AI for engineering, January 2026 to now; no description of the work on the site.
 - Each selected project: personal contribution, any metric that can be stated, and public screenshots or diagrams.
 - LinkedIn: the live site links `linkedin.com/in/vmc99`. Carried over unless Vamsi says otherwise.
