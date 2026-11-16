@@ -20,8 +20,9 @@ interface Props {
   type?: 'website' | 'article';
   image?: string;
   intro?: boolean; // false on the 404 page: a broken link should answer at once
+  footer?: boolean; // false on the 404 page, which keeps to its way back
 }
-const { title, description, half, type = 'website', image, intro = true } = Astro.props;
+const { title, description, half, type = 'website', image, intro = true, footer = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 // Every page has a share image: its own, or its half's default.
 const ogImage = new URL(image ?? (half === 'blog' ? '/og/blog.png' : '/og/home.png'), site.url).href;
@@ -87,7 +88,7 @@ const ogImage = new URL(image ?? (half === 'blog' ? '/og/blog.png' : '/og/home.p
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    {footer && <Footer />}
     <Intro />
     <Analytics />
   </body>

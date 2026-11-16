@@ -52,7 +52,7 @@ const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
   return { cls: '', style: '' };
 });
 ---
-<Base title="Page not found" description="There is nothing at this address." half="portfolio" intro={false}>
+<Base title="Page not found" description="There is nothing at this address." half="portfolio" intro={false} footer={false}>
   <meta slot="head" name="robots" content="noindex" />
   <section class="nf"><div class="wrap">
     <h1 class="display">Nothing logged here.</h1>
@@ -166,17 +166,21 @@ const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
     display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--g);
   }
   .nf-field i { aspect-ratio: 1; border-radius: var(--radius); background: var(--cell-idle); }
-  .nf-field i.on, .nf-field i.fell { background: var(--accent); }
+  .nf-field i.on { background: var(--accent); }
+  /* A fallen cell: its landing spot is an ordinary grey cell; the green cell is drawn over it and
+     falls into place, so the spot looks empty-grey, not blank, until it lands. */
+  .nf-field i.fell { position: relative; }
+  .nf-field i.fell::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); }
   /* The torch, under the pointer. Digits stay as they are. */
-  .nf-field i:not(.on, .fell)[data-t='1'] { background: color-mix(in oklab, var(--t1) 45%, var(--cell-idle)); }
-  .nf-field i:not(.on, .fell)[data-t='2'] { background: var(--t1); }
-  .nf-field i:not(.on, .fell)[data-t='3'] { background: var(--t2); }
+  .nf-field i:not(.on)[data-t='1'] { background: color-mix(in oklab, var(--t1) 45%, var(--cell-idle)); }
+  .nf-field i:not(.on)[data-t='2'] { background: var(--t1); }
+  .nf-field i:not(.on)[data-t='3'] { background: var(--t2); }
 
   @media (prefers-reduced-motion: no-preference) {
     /* Print in, a column at a time. */
     .nf-field i.on { animation: nf-print .18s ease-out both; animation-delay: calc(var(--i) * 28ms); }
     /* Fall from the 0 to the floor, with a small bounce, once the digits are printed. */
-    .nf-field i.fell {
+    .nf-field i.fell::after {
       --pitch: calc(100% + var(--g));
       animation: nf-print .18s ease-out both, nf-fall .7s cubic-bezier(.55, 0, .85, .35) both;
       animation-delay: calc(9 * 28ms), calc(.95s + var(--d));
