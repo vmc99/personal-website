@@ -1,7 +1,7 @@
 // The Logbook code theme for Expressive Code, one light and one dark, built from tokens.css so
 // code blocks use the design system's colours: --code-kw for keywords, --code-str for strings and
-// numbers, --code-fn for function and property names, --muted for comments, --ink for the rest,
-// on --sunken. Syntax colours have to be real hex values (Expressive Code measures their contrast
+// numbers, --code-fn for function and property names, --muted for comments, --code-ink for the
+// rest, on --code-bg. Syntax colours have to be real hex values (Expressive Code measures their contrast
 // and nudges any below 5.5:1), so they are read from the token file rather than written twice.
 import { readFileSync } from 'node:fs';
 
@@ -13,7 +13,7 @@ function token(name) {
   return { light: m[1], dark: m[2] };
 }
 
-const names = ['ground', 'sunken', 'ink', 'muted', 'line', 'code-kw', 'code-str', 'code-fn'];
+const names = ['code-bg', 'code-ink', 'muted', 'line', 'code-kw', 'code-str', 'code-fn'];
 const tokens = Object.fromEntries(names.map((n) => [n, token(n)]));
 
 function theme(type) {
@@ -22,8 +22,8 @@ function theme(type) {
     name: `logbook-${type}`,
     type,
     colors: {
-      'editor.background': c.sunken,
-      'editor.foreground': c.ink,
+      'editor.background': c['code-bg'],
+      'editor.foreground': c['code-ink'],
       'scrollbarSlider.background': c.line,
       'scrollbarSlider.hoverBackground': c.muted,
     },
@@ -38,7 +38,7 @@ function theme(type) {
         settings: { foreground: c['code-kw'] },
       },
       // Symbol operators (=, +, ->) stay ink; only word operators (and, not, new) are keywords.
-      { scope: ['keyword.operator', 'punctuation'], settings: { foreground: c.ink } },
+      { scope: ['keyword.operator', 'punctuation'], settings: { foreground: c['code-ink'] } },
       {
         scope: [
           'string', 'punctuation.definition.string', 'constant.numeric', 'constant.character',
@@ -55,7 +55,7 @@ function theme(type) {
       },
       // Shell: the grammar marks every bare argument as a string, which would paint whole command
       // lines amber. Arguments stay ink; flags take the keyword colour; numbers stay amber.
-      { scope: ['string.unquoted.argument.shell'], settings: { foreground: c.ink } },
+      { scope: ['string.unquoted.argument.shell'], settings: { foreground: c['code-ink'] } },
       { scope: ['constant.other.option'], settings: { foreground: c['code-kw'] } },
       { scope: ['string.unquoted.argument.shell constant.numeric'], settings: { foreground: c['code-str'] } },
       { scope: ['markup.heading', 'markup.bold'], settings: { fontStyle: 'bold' } },

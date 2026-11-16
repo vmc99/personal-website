@@ -21,12 +21,17 @@
     --field-blue:   light-dark(#CEDCEC, #1D3046);
     --field-amber:  light-dark(#EFDDA8, #43371A);
     --field-plum:   light-dark(#E3D2E6, #39283E);
-    /* Code: keywords, strings and numbers, function and property names. Comments use --muted and
-       everything else --ink. src/styles/code-theme.mjs reads these lines (hex pairs only) to build
-       the code-block theme, so keep the light-dark(#hex, #hex) form. */
-    --code-kw:      light-dark(#0E6A4B, #7FDCAB);
-    --code-str:     light-dark(#8A4B00, #E8C777);
-    --code-fn:      light-dark(#234E8F, #9CC2F0);
+    /* Code blocks: background, the file-name strip, text, keywords, strings and numbers, function
+       and property names; comments use --muted. In Dark the block sits on the raised surface with
+       softened text (about 10:1, syntax about 8:1): on --sunken at full ink it measured 15:1, more
+       than the page's own text, and glared. src/styles/code-theme.mjs reads these lines (hex pairs
+       only) to build the code-block theme, so keep the light-dark(#hex, #hex) form. */
+    --code-bg:      light-dark(#DEDCD3, #1D201C);
+    --code-bar:     light-dark(#E1DFD7, #242723);
+    --code-ink:     light-dark(#191B18, #CFCDC5);
+    --code-kw:      light-dark(#0E6A4B, #76C79E);
+    --code-str:     light-dark(#8A4B00, #D3B66E);
+    --code-fn:      light-dark(#234E8F, #93B5DD);
     --t1: color-mix(in oklab, var(--accent) 38%, var(--raised));
     --t2: color-mix(in oklab, var(--accent) 68%, var(--raised));
     /* An idle cell: one translucent colour that comes out as --raised on --ground in both
@@ -62,8 +67,8 @@
   :root[data-theme='light'] { color-scheme: light; }
   :root[data-theme='dark']  { color-scheme: dark; }
 
-  /* Code weight: light monospace strokes on the dark ground render thin and read greyer than the
-     serif around them, so code is a step heavier in Dark. */
+  /* Inline code weight: light monospace strokes on the dark ground render thin and read greyer
+     than the serif around them, so inline code is a step heavier in Dark. Code blocks stay at 400. */
   :root { --code-weight: 400; }
   :root[data-theme='dark'] { --code-weight: 500; }
   @media (prefers-color-scheme: dark) {

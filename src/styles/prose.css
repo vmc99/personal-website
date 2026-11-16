@@ -1,33 +1,28 @@
 /* Article layout and long-form prose. The blog reads in the serif.
-   One left edge for everything: the title, the text, code, figures, video, cover artwork and the end
-   matter all start on the left edge of `wide` (58rem, centred on the page). Text stops at 42rem
-   (`col`); code, wide figures, video, tables, artwork and the end matter run on to the wide edge on
-   the right, into the space beside the ragged right edge of the text. The opening colour field
-   spans the page width (technical) or the full window (feature).
-   (16 November 2026. Before: code and figures broke out on both sides of a centred column, so they
-   started left of the text, and the title sat on a different edge from the text.) */
+   A centred reading column, as on Medium and Substack: text, code blocks, diagrams, video and
+   portrait figures share the column's edges (`col`, 42rem, about 68 characters). Only a `wide`
+   figure, the cover artwork and the end matter are wider (`wide`, 58rem), equally on both sides, so
+   they stay centred. The opening colour field spans the page width (technical) or the full window
+   (feature). Settled 16 November 2026, after two detours the same day: code and figures breaking
+   out to 58rem on both sides (code then started left of the text), and everything on one left
+   edge with code running on to the right (off-centre). */
 @layer prose {
   .article {
-    /* The colour field's side padding. From 760px the wide area is inset by it as well, so the text
-       below the field starts on the same edge as the title inside it. */
-    --field-pad: clamp(24px, 4vw, 48px);
+    --field-pad: clamp(24px, 4vw, 48px); /* the colour field's side padding */
     --wide: min(var(--breakout), 100% - 2 * var(--gutter));
     --col: min(var(--column), var(--wide));
     --page-w: min(var(--page) - 2 * var(--gutter), 100% - 2 * var(--gutter));
     display: grid;
-    grid-template-columns: [full-start] 1fr [wide-start col-start] var(--col) [col-end] calc(var(--wide) - var(--col)) [wide-end] 1fr [full-end];
+    grid-template-columns: [full-start] 1fr [wide-start] calc((var(--wide) - var(--col)) / 2) [col-start] var(--col) [col-end] calc((var(--wide) - var(--col)) / 2) [wide-end] 1fr [full-end];
     row-gap: var(--space-5);
     padding-top: var(--space-4);
-  }
-  @media (min-width: 760px) {
-    .article { --wide: min(var(--breakout), 100% - 2 * var(--gutter) - 2 * var(--field-pad)); }
   }
   .article > * { grid-column: col; }
   .article > .breakout { grid-column: wide; }
 
   /* ---------- The opening colour field ----------
      The post's topic colour, like the lead story on the blog landing, which becomes this block when
-     you open the post. Its text starts on the same left edge as the article below it. */
+     you open the post. Its text lines up with the wide (58rem) edge inside it. */
   .article > .post-hero {
     grid-column: full; justify-self: center; width: var(--page-w);
     border-radius: var(--radius); color: var(--ink);
@@ -83,12 +78,12 @@
   .prose table { border-collapse: collapse; font: var(--step-small)/1.4 var(--font-sans); display: block; overflow-x: auto; }
   .prose th, .prose td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); }
 
-  /* Code blocks, wide figures, video and tables start on the text's left edge and, where there is
-     room, run on to the wide edge on the right. Portrait figures and diagrams stay in the column;
-     a portrait is held to 80% of the window's height. Long code lines scroll inside their block.
-     Direct children only: code blocks are <figure>s too, inside .expressive-code. */
-  @media (min-width: 1120px) {
-    .prose .expressive-code, .prose > figure.wide, .prose > table { margin-right: calc(var(--column) - var(--breakout)); }
+  /* Code blocks keep the column's edges (long lines scroll inside the block), as do diagrams, video
+     and tables. A `wide` figure grows to 58rem, equally on both sides; other figures are held to
+     80% of the window's height. Direct children only: code blocks are <figure>s too, inside
+     .expressive-code. */
+  @media (min-width: 1040px) {
+    .prose > figure.wide { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
   }
   .prose > figure { margin-block: 1.8em; }
   .prose > figure img { width: 100%; height: auto; }
@@ -128,16 +123,16 @@
   }
 
   /* ---------- Body row: series, contents, prose ----------
-     From 1420px the contents sit in the left margin, left of the shared left edge. Below that (there
-     is not room for them beside it) they sit above the article, collapsed. */
+     From 1400px the contents sit in the left margin, outside the wide edge so a wide figure never
+     runs under them. Below that they sit above the article, collapsed. */
   .article-body {
     grid-column: full; display: grid; grid-template-columns: subgrid; row-gap: var(--space-4);
   }
   .article-body > * { grid-column: col; }
-  @media (min-width: 1420px) {
+  @media (min-width: 1400px) {
     .article-body > .toc {
       grid-column: full-start / wide-start; grid-row: 1 / span 3; justify-self: end;
-      width: 11rem; margin-right: var(--space-5);
+      width: 11rem; margin-right: var(--space-4);
       position: sticky; top: 96px; align-self: start;
     }
   }
@@ -158,7 +153,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .toc a::before { transition: opacity .2s ease-out, transform .2s ease-out; }
   }
-  @media (max-width: 1419px) {
+  @media (max-width: 1399px) {
     .toc { background: var(--raised); border-radius: var(--radius); padding: 10px 14px; }
   }
 

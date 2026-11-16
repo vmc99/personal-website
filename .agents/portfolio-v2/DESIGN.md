@@ -30,7 +30,7 @@ Unchanged: Astro, Light / Dark / System, GSAP as the animation engine, the portf
 
 **The idea.** Vamsi already owns two marks that are the same shape: the logo (a V drawn from five dots) and the posting-activity heatmap he built for the Hugo blog. Both are cells on a grid, filled in over time, which is what a log is. Logbook makes that the single motif: the logo, the hero graphic, the blog's activity map, and the generated cover for any post that has no artwork are all the same cell grid.
 
-**What it borrows from the Anthropic pages Vamsi likes.** The structure: a serif for titles and long reading, a calm off-white reading surface, a narrow text column with wider figures and code that share its left edge, quiet metadata, solid colour blocks for featured items, captioned diagrams.
+**What it borrows from the Anthropic pages Vamsi likes.** The structure: a serif for titles and long reading, a calm off-white reading surface, a narrow centred text column that code shares, with wider figures, quiet metadata, solid colour blocks for featured items, captioned diagrams.
 
 **What it does not borrow.** Anthropic's identity: the cream ground with a clay accent, and their typefaces. That combination is also the most copied look of the last two years. Logbook uses a low-chroma stone ground, a deep green ink accent taken from terminal phosphor, and a set of four field colours.
 
@@ -61,11 +61,14 @@ Implement each token once with `light-dark()` and let `color-scheme` choose. No 
 | `--field-blue` | `#CEDCEC` | `#1D3046` | Same |
 | `--field-amber` | `#EFDDA8` | `#43371A` | Same; also text selection |
 | `--field-plum` | `#E3D2E6` | `#39283E` | Same |
-| `--code-kw` | `#0E6A4B` | `#7FDCAB` | Code: keywords, shell flags |
-| `--code-str` | `#8A4B00` | `#E8C777` | Code: strings, numbers |
-| `--code-fn` | `#234E8F` | `#9CC2F0` | Code: function and property names (comments use `--muted`) |
+| `--code-bg` | `#DEDCD3` | `#1D201C` | Code block background (`--sunken` in light, `--raised` in dark) |
+| `--code-bar` | `#E1DFD7` | `#242723` | The strip with the file name |
+| `--code-ink` | `#191B18` | `#CFCDC5` | Code text (softened in dark) |
+| `--code-kw` | `#0E6A4B` | `#76C79E` | Code: keywords, shell flags |
+| `--code-str` | `#8A4B00` | `#D3B66E` | Code: strings, numbers |
+| `--code-fn` | `#234E8F` | `#93B5DD` | Code: function and property names (comments use `--muted`) |
 
-Measured contrast (WCAG 2): ink on ground 15.3 light / 14.7 dark; muted on ground 6.2 / 7.5; accent on ground 5.8 / 11.0; on-accent on accent 5.8 / 10.8. The lowest text pairing in the system is accent on `--field-plum` in light at 4.6, so every pairing of ink, muted or accent on ground, raised, sunken or a field clears 4.5:1. Code colours on `--sunken`: 4.8, 5.0 and 6.0 in light, 11.5, 11.6 and 10.3 in dark; Expressive Code lifts anything under 5.5 a little darker. Re-measure if a value changes.
+Measured contrast (WCAG 2): ink on ground 15.3 light / 14.7 dark; muted on ground 6.2 / 7.5; accent on ground 5.8 / 11.0; on-accent on accent 5.8 / 10.8. The lowest text pairing in the system is accent on `--field-plum` in light at 4.6, so every pairing of ink, muted or accent on ground, raised, sunken or a field clears 4.5:1. Code colours on `--code-bg`: keyword, string and function 4.8, 5.0 and 6.0 in light (Expressive Code lifts anything under 5.5 a little darker); in dark, text 10.3 and syntax 8.2, 8.4 and 7.8, softened on 16 November 2026 from 15.3 and 10 to 11.6 on `--sunken`, which glared. Re-measure if a value changes.
 
 The contact band at the foot of both sites is the one inverse surface: `--ink` as its ground and `--ground` as its text, in both themes.
 
@@ -98,7 +101,7 @@ Article prose is the one extra setting: Newsreader at `clamp(1.1875rem, 1.1rem +
 ### Layout
 
 - Page width 1240px, gutters `clamp(20px, 4vw, 48px)`.
-- Reading column 42rem (about 68 characters of prose). In an article everything starts on one left edge; code, wide figures, tables, video, artwork and the end matter run on to 58rem on the right (16 November 2026; before, they broke out on both sides of a centred column).
+- Reading column 42rem (about 68 characters of prose), centred, as on Medium and Substack. Code blocks, diagrams, tables and video keep its edges; wide figures, cover artwork and the end matter are 58rem, equally on both sides (16 November 2026).
 - Spacing scale: 4, 8, 16, 24, 40, 64, 104, 168px.
 - Left-anchored compositions. Vary the layout between sections.
 - Figures are inline SVG drawn with the tokens so they follow the theme. Never invert images. A diagram wider than the phone column needs a stacked variant or horizontal scroll; the preview simply scales its diagram down, which is too small at 390px.
