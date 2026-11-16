@@ -9,6 +9,10 @@ on:
     branches: [main, v2]
   pull_request:
   workflow_dispatch:
+  # Rebuild on the 1st of each month, so dates counted at build time stay current: the month strip
+  # of a current role on the portfolio and the blog's activity map. Runs on main only.
+  schedule:
+    - cron: '0 4 1 * *'
 
 permissions:
   contents: read

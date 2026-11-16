@@ -9,7 +9,7 @@ import { site, social } from '../site';
     <div class="foot-text">
       <h2 class="foot-title">Say hello back.</h2>
       <ul class="foot-links">
-        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={`mailto:${site.contactEmail}`}>Email</a></li>
         <li><a href="/static/resume.pdf">Résumé</a></li>
         {social.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
       </ul>

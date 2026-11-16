@@ -6,11 +6,11 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import OwlField from '../components/OwlField.astro';
-import GameController from '../components/GameController.astro';
+import PixelIcon from '../components/PixelIcon.astro';
 import LogRows from '../components/LogRows.astro';
 import { experience, education, otherProjects } from '../data/experience';
 import { getPosts, formatDate, isoDate } from '../lib/posts';
-import { site } from '../site';
+import { site, social } from '../site';
 
 const selected = (await getCollection('projects', ({ data }) => data.selected)).sort((a, b) => a.data.order - b.data.order);
 const posts = (await getPosts()).filter((p) => !p.data.draft);
@@ -20,7 +20,7 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
     <h1 class="display">I like to design, build and automate things.</h1>
     <div class="hero-row">
       <div class="hero-text">
-        <p class="lead">Hi, I’m Vamsi, a software engineer. Here are the things I’ve built, where I’ve worked and what I’ve been writing.</p>
+        <p class="lead">Hi, I’m Vamsi, a software engineer. This is where I keep my projects, work and writing.</p>
         <div class="actions">
           <a class="btn" href="#work">See the work</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
@@ -34,10 +34,10 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
     <section class="band about" id="about" aria-labelledby="about-h">
       <h2 id="about-h" class="band-h">About me</h2>
       <div class="about-text">
-        <p>I’m a software engineer at AECOM, working on AI for engineering. Before that I finished my MSc in Software Systems Engineering at UCL, where I worked with IBM Research on using large language models to refactor legacy code.</p>
+        <p>I’m a software engineer at <a href="https://aecom.com">AECOM</a>, working on AI for engineering. Before that I finished my MSc in Software Systems Engineering at <a href="https://www.ucl.ac.uk">UCL</a>, where I worked with <a href="https://research.ibm.com">IBM Research</a> on using large language models to refactor legacy code.</p>
         <p>As an engineer, I enjoy tackling complex problems at the intersection of systems, automation, and AI. Whether it’s modernising codebases, building developer tools, or turning research into production, my goal is to create software that’s scalable, reliable, and genuinely impactful.</p>
         <p>I’m always happy to meet new people: to share what I’m working on, hear what others are building, and learn from teams and startups trying new things. If you have an idea in mind or just want to chat, feel free to reach out.</p>
-        <p>Outside of work, you’ll find me watching movies, trying out new games, or grinding competitive matches in <a href="https://playvalorant.com/">Valorant</a>.<GameController /></p>
+        <p>Outside of work, you’ll find me watching movies, trying out new games, or grinding competitive matches in <a href="https://playvalorant.com/">Valorant</a>.<PixelIcon name="controller" accent /></p>
       </div>
     </section>
 
@@ -52,7 +52,6 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
           </a>
         ))}
       </div>
-      <h3 class="sub-h">And some smaller ones</h3>
       <ul class="others">
         {otherProjects.map((o) => (
           <li>
@@ -62,6 +61,7 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
           </li>
         ))}
       </ul>
+      <p class="more"><a href={social.find((s) => s.label === 'GitHub')!.href}>More on GitHub<PixelIcon name="github" /></a></p>
     </section>
 
     <section class="band" id="worked" aria-labelledby="worked-h">
@@ -103,7 +103,6 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
 
   .band { padding-bottom: var(--space-7); scroll-margin-top: 72px; }
   .band-h { font: 400 var(--step-head)/1.04 var(--font-serif); letter-spacing: -0.02em; margin-bottom: var(--space-5); }
-  .sub-h { font: 600 var(--step-body)/1.3 var(--font-sans); margin: var(--space-6) 0 var(--space-2); }
 
   /* About me: the heading sits beside the text on wide screens, on the same split as the hero. */
   .about { display: grid; gap: 0 var(--space-6); }
@@ -123,7 +122,7 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
   .field p { max-width: 44ch; }
   .field .meta { margin-top: auto; }
 
-  .others { list-style: none; padding: 0; }
+  .others { list-style: none; padding: 0; margin-top: var(--space-5); }
   .others li { display: grid; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); align-items: baseline; }
   .others li + li { border-top: 1px solid var(--line); }
   @media (min-width: 760px) { .others li { grid-template-columns: 16rem minmax(0, 1fr) auto; } }
@@ -133,6 +132,9 @@ const posts = (await getPosts()).filter((p) => !p.data.draft);
   .others p { color: var(--muted); max-width: 60ch; }
   .others .stack { font-size: var(--step-small); color: var(--muted); }
 
+  .more { margin-top: var(--space-4); font: 400 clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)/1.2 var(--font-serif); letter-spacing: -0.01em; }
+  .more a { text-decoration: none; }
+  .more a:hover { text-decoration: underline; }
   .writing { list-style: none; padding: 0; display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
   .writing time { color: var(--muted); font-size: var(--step-small); margin-right: var(--space-3); }
   .writing a { font: 400 var(--step-lead)/1.3 var(--font-serif); color: var(--ink); }

@@ -4,6 +4,8 @@ export const site = {
   url: 'https://mvamsi.com',
   author: 'Vamsi Mukkamala',
   email: 'hello@mvamsi.com',
+  // Where the contact band's "Email" link goes (16 November 2026).
+  contactEmail: 'vmuk99@gmail.com',
   blog: {
     name: 'Terminal Logs',
     description: 'I’m Vamsi, and this is my working log: software engineering, AI agents and automation, the things I build and what I learn along the way.',

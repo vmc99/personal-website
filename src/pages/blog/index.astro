@@ -18,10 +18,10 @@ const allTopics = [...new Set(published.flatMap((p) => p.data.topics))];
 ---
 <Base title={site.blog.name} description={site.blog.description} half="blog">
   <section class="wrap bhero">
+    <h1 class="display">{site.blog.name}</h1>
     <div class="bh-top">
       <div class="bh-title">
-        <h1 class="display">{site.blog.name}</h1>
-        <p class="about">I’m <a href="/">Vamsi</a>, and this is my working log: software engineering, AI agents and automation, the things I build and what I learn along the way. Now and then, a longer story about outbreaks, natural disasters or space exploration.</p>
+        <p class="about">I’m <a href="/">Vamsi</a>, and this is my working log: software engineering, AI agents and automation, the things I build and what I learn along the way.</p>
       </div>
       <ActivityMap posts={published} />
     </div>
@@ -61,13 +61,15 @@ const allTopics = [...new Set(published.flatMap((p) => p.data.topics))];
 
 <style>
   .bhero { padding-block: var(--space-6); }
+  .bhero > .display { margin-bottom: var(--space-4); }
   .bh-top {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6);
     align-items: end; margin-bottom: var(--space-5);
   }
-  @media (min-width: 900px) { .bh-top { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); } }
+  /* The activity map takes the space beside the text instead of a narrow column at the far edge. */
+  @media (min-width: 900px) { .bh-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
   .bh-title { display: grid; gap: var(--space-4); }
-  .about { font-size: var(--step-lead); line-height: 1.35; max-width: 40ch; text-wrap: pretty; }
+  .about { font-size: var(--step-lead); line-height: 1.35; max-width: 44ch; text-wrap: pretty; }
 
   .lead-story { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   @media (min-width: 900px) {

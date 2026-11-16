@@ -1,0 +1,50 @@
+---
+// Small icons drawn in cells, set at the end of a line of text: the Logbook's answer to emoji (the
+// design has no emoji icons). Drawn in the text's colour, or the accent with `accent`.
+// Decorative; the words beside them say what they are.
+//   controller  a game controller: a D-pad cut out on the left, four buttons on the right
+//   github      GitHub's round mark: the circle with the cat cut out of it, ears, head and tail
+interface Props {
+  name: 'controller' | 'github';
+  accent?: boolean;
+}
+const { name, accent = false } = Astro.props;
+const ART: Record<Props['name'], string[]> = {
+  controller: [
+    '.XXXXXXXXX.',
+    'XX.XXXXX.XX',
+    'X...XXX.X.X',
+    'XX.XXXXX.XX',
+    'XXXX...XXXX',
+    'XXX.....XXX',
+  ],
+  github: [
+    '....XXXXX....',
+    '..XXXXXXXXX..',
+    '.XX.XXXXX.XX.',
+    '.XX..XXX..XX.',
+    'XXX.......XXX',
+    'XX.........XX',
+    'XX.........XX',
+    'XX.........XX',
+    'XXX.......XXX',
+    '.X.XX....XXX.',
+    '.X.......XXX.',
+    '..XXX...XXX..',
+    '....X...X....',
+  ],
+};
+const rows = ART[name];
+const cells = rows.flatMap((row, r) => [...row].flatMap((ch, c) => (ch === 'X' ? [[c, r]] : [])));
+const w = rows[0].length * 10 - 2, h = rows.length * 10 - 2;
+---
+<svg class:list={['px', name, { accent }]} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+  {cells.map(([c, r]) => <rect x={c * 10} y={r * 10} width="8" height="8" rx="1.6" />)}
+</svg>
+
+<style>
+  .px { display: inline-block; width: auto; margin-left: 0.4em; overflow: visible; fill: currentColor; }
+  .accent { fill: var(--accent); }
+  .controller { height: 0.8em; vertical-align: -0.04em; }
+  .github { height: 1.4em; vertical-align: -0.32em; }
+</style>
