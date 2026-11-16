@@ -61,8 +61,11 @@ Implement each token once with `light-dark()` and let `color-scheme` choose. No 
 | `--field-blue` | `#CEDCEC` | `#1D3046` | Same |
 | `--field-amber` | `#EFDDA8` | `#43371A` | Same; also text selection |
 | `--field-plum` | `#E3D2E6` | `#39283E` | Same |
+| `--code-kw` | `#0E6A4B` | `#7FDCAB` | Code: keywords, shell flags |
+| `--code-str` | `#8A4B00` | `#E8C777` | Code: strings, numbers |
+| `--code-fn` | `#234E8F` | `#9CC2F0` | Code: function and property names (comments use `--muted`) |
 
-Measured contrast (WCAG 2): ink on ground 15.3 light / 14.7 dark; muted on ground 6.2 / 7.5; accent on ground 5.8 / 11.0; on-accent on accent 5.8 / 10.8. The lowest text pairing in the system is accent on `--field-plum` in light at 4.6, so every pairing of ink, muted or accent on ground, raised, sunken or a field clears 4.5:1. Re-measure if a value changes.
+Measured contrast (WCAG 2): ink on ground 15.3 light / 14.7 dark; muted on ground 6.2 / 7.5; accent on ground 5.8 / 11.0; on-accent on accent 5.8 / 10.8. The lowest text pairing in the system is accent on `--field-plum` in light at 4.6, so every pairing of ink, muted or accent on ground, raised, sunken or a field clears 4.5:1. Code colours on `--sunken`: 4.8, 5.0 and 6.0 in light, 11.5, 11.6 and 10.3 in dark; Expressive Code lifts anything under 5.5 a little darker. Re-measure if a value changes.
 
 The contact band at the foot of both sites is the one inverse surface: `--ink` as its ground and `--ground` as its text, in both themes.
 
@@ -160,7 +163,7 @@ Versions are the latest on the npm registry on 13 November 2026. Pin exact versi
 | Project | One Astro project at the repository root, one `package.json`. No workspace, no shared package. |
 | Styling | Plain CSS: custom properties, `light-dark()`, cascade layers, nesting, Astro scoped styles. No Tailwind: the design is a small token set plus prose styles, which utility classes do not help with. |
 | Content | Markdown, MDX only where a post needs a component. Astro content collections with a shared Zod schema. |
-| Code blocks | Expressive Code (`astro-expressive-code`): copy button, file-name and terminal frames, line marking, paired light and dark themes. |
+| Code blocks | Expressive Code (`astro-expressive-code`): copy button, file-name and terminal frames, line marking, and a light and dark Logbook theme built from the code tokens by `src/styles/code-theme.mjs` (16 November 2026; it used GitHub's themes before, which did not match). |
 | Search | Pagefind, run after the build, indexing blog articles only. |
 | Feeds and maps | `@astrojs/rss` for the blog feed at `/blog/rss.xml`; `@astrojs/sitemap` for one sitemap covering the whole site. |
 | Social images | Generated at build time from the cell grid and the post title. Built 15 November 2026: `/og/<slug>.png` per post, plus `home` and `blog`, rendered with Satori 0.63 and sharp from the static Newsreader and Hanken Grotesk files (build-time dev dependencies). `npm audit` flags a moderate issue in Satori's `fflate` dependency (malformed ZIP64 archives); it never sees untrusted input here and nothing of it ships to the site. |

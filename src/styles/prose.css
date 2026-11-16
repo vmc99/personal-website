@@ -65,7 +65,7 @@
   .prose hr { border: 0; margin-block: 2.4em; text-align: center; color: var(--muted); }
   .prose hr::after { content: '· · ·'; letter-spacing: 0.4em; }
   .prose :not(pre) > code {
-    font: 0.84em/1 var(--font-mono); background: var(--raised);
+    font: var(--code-weight) 0.86em/1 var(--font-mono); background: var(--raised);
     padding: 0.15em 0.35em; border-radius: var(--radius);
   }
   .prose img { border-radius: var(--radius); }
@@ -184,13 +184,21 @@
   dialog.zoom::backdrop { background: color-mix(in oklab, var(--ground) 92%, transparent); }
   dialog.zoom img { max-width: 94vw; max-height: 92dvh; width: auto; height: auto; object-fit: contain; border-radius: var(--radius); }
 
-  /* ---------- Feature story (layout: feature) ----------
-     The field runs edge to edge with a display-size title; section openers and pull quotes are
-     larger. Same components, no separate content system. */
+  /* ---------- Feature story (format: feature) ----------
+     The field runs edge to edge with a display-size title across its full width. Without artwork,
+     the generated cover runs as a strip of cells under the text (rule outside the layer, below);
+     with artwork, the image is set at page width across the field's bottom edge. Section openers
+     and pull quotes are larger. Same components, no separate content system. */
   .article.feature { padding-top: 0; }
   .article.feature > .post-hero { width: 100%; border-radius: 0; padding-block: clamp(48px, 9vw, 120px); }
-  @media (min-width: 900px) { .feature .post-hero-in { min-height: 520px; } }
-  .feature .post-hero h1 { font-size: var(--step-display); line-height: 0.98; letter-spacing: -0.03em; max-width: 14ch; }
+  .feature .post-hero-in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .feature .post-hero h1 { font-size: var(--step-display); line-height: 0.98; letter-spacing: -0.03em; max-width: 15ch; }
+  .feature .ph-dek { max-width: 40ch; }
+  .article.feature > .post-hero.has-art {
+    --overlap: clamp(72px, 13vw, 200px);
+    padding-bottom: calc(clamp(48px, 9vw, 120px) + var(--overlap));
+  }
+  .article.feature > .post-art { --overlap: clamp(72px, 13vw, 200px); grid-column: full; justify-self: center; width: var(--page-w); }
   .feature .prose > p:first-child::first-line { font-variant-caps: all-small-caps; }
   .feature .prose h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.05; margin-top: 2.4em; }
   .feature .prose blockquote {
@@ -198,14 +206,16 @@
     font: 400 clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem)/1.25 var(--font-serif); letter-spacing: -0.01em;
     margin-block: 1.6em;
   }
+  /* The pull quote keeps the reading column's left edge, so it lines up with the text around it. */
   .feature .prose blockquote::before { content: ''; display: block; width: 48px; height: 4px; border-radius: 2px; background: var(--accent); margin-bottom: var(--space-3); }
-  @media (min-width: 1040px) {
-    .feature .prose blockquote { margin-inline: calc((var(--column) - var(--breakout)) / 2) 0; }
-  }
 }
 
 /* Outside the layer on purpose: the Cover component's own (unlayered) grid would otherwise win.
-   On narrower screens the 42 cover cells run as a 14 by 3 strip across the field. */
+   On narrower screens the 42 cover cells run as a 14 by 3 strip across the field; in a feature
+   story, as a 21 by 2 strip under the text at every width. */
 @media (max-width: 899px) {
   .post-hero .cover.ph-cover { max-width: none; justify-self: stretch; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+}
+@media (min-width: 641px) {
+  .feature .post-hero .cover.ph-cover { max-width: none; justify-self: stretch; grid-template-columns: repeat(21, 1fr); gap: 6px; }
 }

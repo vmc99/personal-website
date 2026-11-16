@@ -40,7 +40,7 @@ public/                     served as-is: CNAME, favicons, static/resume.pdf, te
 
 ## Rules
 
-- **Tokens only.** Colours, type sizes, spacing and the radius come from `src/styles/tokens.css`. No hard-coded colour in a component. New tokens go in that file, in both themes, with contrast re-measured (4.5:1 or better).
+- **Tokens only.** Colours, type sizes, spacing and the radius come from `src/styles/tokens.css`. No hard-coded colour in a component. New tokens go in that file, in both themes, with contrast re-measured (4.5:1 or better). The code-block theme (`src/styles/code-theme.mjs`) reads its colours from that file, so keep colour tokens in the `light-dark(#hex, #hex)` form.
 - **Design guardrails from DESIGN.md:** monospace only for code; no tracked-uppercase eyebrows, numbered labels, status dots or emoji icons; no shadows or outlined cards; hairlines only between list rows and above footnotes; one 4px radius.
 - **Content must be complete with JavaScript off.** Honour `prefers-reduced-motion`. GSAP on the portfolio only; the blog ships no animation library.
 - **Theme fade stays simple.** Four surfaces transition background and text colour on a theme change: `body`, `.field`, the footer and the theme button. Nothing inside them fades separately: the header takes the page's background and text colour (`inherit`), and idle cells use `--cell-idle`, one translucent colour that is the same in both themes. Do not add a colour transition to the header or the cells, to every element, or to the colour tokens, and do not use a view transition for it: each was tried and made the switch stall, flicker or lag in Chrome or Safari. After touching this, re-measure a theme change frame by frame in Chrome and WebKit (see QA.md).
@@ -51,7 +51,7 @@ public/                     served as-is: CNAME, favicons, static/resume.pdf, te
 - **Do not touch** `public/CNAME`, the DNS or mail set-up, or the repository's Pages settings.
 - **Do not commit, push, merge into `main` or release** unless Vamsi asks. `main` serves the live site.
 - **Drafts are public once pushed.** `draft: true` keeps a post off the site, not off GitHub.
-- **Post front matter:** use `format: feature` for the feature layout, never `layout:` (MDX reads `layout` as a layout file and the build fails). The two `sample-*` posts are drafts for tuning the article design; build with `SHOW_DRAFTS=1` to see them.
+- **Post front matter:** use `format: feature` for the feature layout, never `layout:` (MDX reads `layout` as a layout file and the build fails). The three `sample-*` posts are drafts for tuning the article design; build with `SHOW_DRAFTS=1` to see them.
 - Pin exact dependency versions. Check the installed package's own docs before relying on memory: Astro 7 replaced the remark/rehype Markdown pipeline with Sätteri.
 
 ## Skills
