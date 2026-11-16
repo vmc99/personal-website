@@ -44,4 +44,5 @@ export const portfolioNav = [
 
 export const blogNav = [
   { label: 'Portfolio', href: '/' },
+  { label: 'Tags', href: '/blog/tags/' },
 ];

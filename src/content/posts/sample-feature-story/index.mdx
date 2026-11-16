@@ -1,0 +1,66 @@
+---
+title: "Forty-eight hours on a hackathon floor"
+description: "Sample feature story for tuning the layout: a longer narrative with section openers, pull quotes, photos and video."
+publishedAt: 2026-11-15
+draft: true            # Layout sample. Never published; delete when the article design is settled.
+topics: ["hackathons"]
+tags: ["hackathon", "COBOL", "Langflow", "London", "teamwork"]
+format: feature
+---
+
+import Figure from '../../../components/mdx/Figure.astro';
+import YouTube from '../../../components/mdx/YouTube.astro';
+import floor from './floor.png';
+import whiteboard from './whiteboard.png';
+
+The first thing we learned on Saturday morning was that nobody at our table had ever written a line of COBOL. The second thing, by lunch, was that this mattered far less than we had feared. What mattered was reading, slowly, and writing down what we thought each file was for before anyone touched a model.
+
+This is a sample feature story. It exists to show how the long-form layout handles a narrative: an opening that runs edge to edge, section openers, pull quotes, attributed quotations, photographs at two sizes and an embedded video. The words are placeholder narrative, not a real account.
+
+## Saturday
+
+The room filled up fast. Forty teams, long tables, a wall of whiteboards and the particular hum of people who have just met and are about to spend two days together.
+
+<Figure src={floor} alt="Illustration of a hackathon floor: rows of tables with laptops under warm light" caption="A wide photograph breaks out to the 58rem edge, like code does in a technical article." wide />
+
+We split the work three ways. One of us read the JCL to find out what ran when; one read the COBOL to find out what it did; one built the skeleton of the app that would eventually tie the two together. Every hour we met at the whiteboard and drew what we knew.
+
+> The trick was not translating COBOL. It was explaining it well enough that the translation could be checked.
+
+That sentence, written on the whiteboard at about four in the afternoon, became the plan. The model would explain first and translate second, and a person would read the explanation before trusting the code.
+
+<Figure src={whiteboard} alt="A whiteboard with boxes and arrows: two inputs feed an explainer, which feeds a translator" caption="A portrait photograph stays in the reading column." />
+
+## Saturday night
+
+By midnight the explainer worked on two of the five sample files. The other three failed in ways that taught us more than the successes did: copybooks we had not loaded, a paragraph that was only ever called from another job, a field whose name lied about its contents.
+
+<blockquote>
+  <p>Legacy code is not badly written. It is code that has outlived the people who could explain it.</p>
+  <cite>A judge, during the Sunday walk-round</cite>
+</blockquote>
+
+We slept for four hours, in shifts.
+
+## Sunday
+
+Sunday was for the demo. A demo at a hackathon is a story told in three minutes, so we cut everything that did not serve one sentence: *upload a file, read what it does, get Python you can check.*
+
+1. Upload the COBOL and its JCL.
+2. Read the explanation, paragraph by paragraph.
+3. Download the Python, with each function linked back to the paragraph it came from.
+
+The one piece of code we showed on screen was the prompt that forced the order:
+
+```text title="explain-then-translate.txt"
+First, explain what this paragraph does in plain English, naming every field it reads and writes.
+Only then, write the equivalent Python function, and cite the paragraph by name in its docstring.
+```
+
+---
+
+## What we took home
+
+<YouTube id="SxdOUGdseq4" title="Simple Made Easy, Rich Hickey (2011)" caption="A video embed in a feature story." />
+
+A prize, as it turned out, but that is not what stayed with us. What stayed was the habit of explaining before changing, which is as useful on a Tuesday at work as it was at four in the morning on a hackathon floor.

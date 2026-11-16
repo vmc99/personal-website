@@ -1,0 +1,130 @@
+---
+title: "How a compile-and-test gate keeps model edits honest"
+description: "Sample post for tuning the layout: a technical article with artwork and every kind of content in it."
+publishedAt: 2026-11-14
+draft: true            # Layout sample. Never published; delete when the article design is settled.
+topics: ["ai-engineering"]
+tags: ["LLM agents", "refactoring", "testing", "Python", "Java"]
+cover:
+  src: ./cover.png
+  alt: "Illustration: a terminal window with coloured lines of code, beside a field of green cells"
+  caption: "Artwork sits across the bottom edge of the opening field. Generated for this sample."
+---
+
+import Figure from '../../../components/mdx/Figure.astro';
+import YouTube from '../../../components/mdx/YouTube.astro';
+import Pipeline from './Pipeline.astro';
+import terminal from './terminal.png';
+import plans from './plans.png';
+
+A language model can write a refactor that **reads perfectly** and still breaks the build. It renames a method that a reflection call depends on, or *quietly* changes the order of two side effects. So the pipeline treats every edit as a claim, not a fact, and checks it before anything is kept.[^1] This paragraph also has [a link to the Pagefind docs](https://pagefind.app), some `inline code`, a keyboard shortcut (<kbd>Ctrl</kbd> + <kbd>C</kbd>) and a <mark>highlighted phrase</mark>.
+
+## The problem with plausible edits
+
+Static analysis is good at finding smells and bad at fixing them. A model is the opposite. Put them together and you get speed, but only if something sits between the proposal and the repository.
+
+- Findings arrive from SonarQube, grouped by file.
+- The planner picks one file at a time, so a failure has a small blast radius.
+  - Public interfaces are frozen: the plan may not change a signature.
+  - Tests are never edited by the same run that edits the code.
+- Every proposal is recorded, kept or not.
+
+What the gate checks, in order:
+
+1. The project still compiles.
+2. The existing tests still pass.
+3. Coverage on the touched file has not dropped.
+
+## The gate
+
+The gate is small on purpose. It answers one question and records why.
+
+```python title="gate.py" {4-5}
+def gate(change: Change, repo: Repo) -> Verdict:
+    """Keep an edit only if the project still builds and its tests pass."""
+    with repo.applied(change):
+        if not repo.compiles():
+            return Verdict.rejected("compile")
+        if not repo.tests_pass():
+            return Verdict.rejected("tests")
+    return Verdict.kept()
+```
+
+Running it from the command line looks like this:
+
+```bash frame="terminal" title="zsh"
+python -m resolutor run --repo ./legacy-billing --max-files 40
+```
+
+A change that the gate rejected, as a diff:
+
+```diff lang="java" title="LedgerMapper.java"
+ public Ledger map(Row row) {
+-    return new Ledger(row.get("id"), row.get("amount"));
++    var amount = row.getDecimal("amount");
++    return new Ledger(row.get("id"), amount.setScale(2));
+ }
+```
+
+Configuration, with one setting added and one removed:
+
+```json title="resolutor.json" ins={4} del={5}
+{
+  "maxFiles": 40,
+  "freezePublicApi": true,
+  "coverageFloor": "unchanged",
+  "allowTestEdits": false
+}
+```
+
+And a line long enough to scroll inside its box instead of widening the page: `SELECT invoice_id, customer_id, amount, currency, issued_at, due_at, paid_at FROM invoices WHERE paid_at IS NULL ORDER BY due_at`.
+
+```sql
+SELECT invoice_id, customer_id, amount, currency, issued_at, due_at, paid_at, status, notes FROM invoices WHERE paid_at IS NULL AND due_at < now() ORDER BY due_at;
+```
+
+<Pipeline />
+
+### What gets recorded
+
+| Artefact | When | Kept for |
+| --- | --- | --- |
+| Plan | Before each file | Every run |
+| Diff | After each proposal | Every run |
+| Gate log | After each verdict | 90 days |
+| Coverage report | After each kept edit | Every run |
+
+A checklist, as a task list:
+
+- [x] Freeze public interfaces
+- [x] Record every verdict
+- [ ] Re-run static analysis for the report
+
+#### A fourth-level heading
+
+Small headings like this one exist for long reference sections. They should read as labels, not as new chapters.
+
+## Watching it run
+
+<Figure src={terminal} alt="Terminal output: 37 files planned, each edit marked kept or rejected after compile and tests" caption="A wide figure breaks out to the same edge as code. Caption text can carry <a href='https://pagefind.app'>a link</a>." wide />
+
+A portrait image stays in the reading column so it does not fill the screen:
+
+<Figure src={plans} alt="Five stacked cards in the field colours, each with a line of text" caption="A portrait figure, held to the reading column." />
+
+And a plain Markdown image with no caption:
+
+![A bar chart of kept and rejected edits across eight runs; kept rises from 22 to 36](./chart.png)
+
+## Further viewing
+
+<YouTube id="SxdOUGdseq4" title="Simple Made Easy, Rich Hickey (2011)" caption="A video embed. Nothing loads from YouTube until you press play." />
+
+> The gate does not make the model smarter. It makes the model's mistakes cheap, which is a different and more useful property.
+
+---
+
+That is the whole idea: let the model propose freely, and let the build decide. The rest is bookkeeping, and the bookkeeping is what makes it trustworthy.[^2]
+
+[^1]: This is a sample article. The numbers in it are illustrative.
+[^2]: A second footnote, to check the return links and numbering.

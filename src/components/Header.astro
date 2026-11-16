@@ -17,6 +17,8 @@ const isBlog = half === 'blog';
 const nav = isBlog ? blogNav : portfolioNav;
 const path = Astro.url.pathname;
 const name = isBlog ? site.blog.name : site.author;
+// On small screens the links (and on the blog, Search) collapse into a menu; the theme button stays out.
+const menu = isBlog || nav.length > 3;
 ---
 <header class="site-head">
   <div class="wrap head-in">
@@ -24,21 +26,22 @@ const name = isBlog ? site.blog.name : site.author;
       <span class="brand-mark"><Mark kind={isBlog ? 'prompt' : 'v'} /></span>
       <span class="brand-name" aria-hidden="true"><span class="w1">{name}</span></span>
     </a>
-    <nav class:list={['site-nav', { 'has-menu': nav.length > 3 }]} aria-label="Primary">
+    <nav class:list={['site-nav', { 'has-menu': menu }]} aria-label="Primary">
       <ul class="nav-links" id="nav-links">
         {nav.map((item) => (
-          <li><a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>
+          <li><a href={item.href} aria-current={path === item.href || (item.href !== '/' && path.startsWith(item.href)) ? 'page' : undefined}>{item.label}</a></li>
         ))}
+        {isBlog && <li><button class="search-btn" type="button" data-search-open hidden aria-keyshortcuts="/">Search</button></li>}
       </ul>
-      {isBlog && <Search />}
       <ThemeSwitch />
-      {nav.length > 3 && (
+      {menu && (
         <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" hidden>
           <span aria-hidden="true"></span>
         </button>
       )}
     </nav>
   </div>
+  {isBlog && <Search />}
 </header>
 
 <script>
@@ -104,7 +107,7 @@ const name = isBlog ? site.blog.name : site.author;
     };
     menuBtn.addEventListener('click', () => setOpen(!root.classList.contains('menu-open')));
     document.getElementById('nav-links')!.addEventListener('click', (e) => {
-      if ((e.target as Element).closest('a')) setOpen(false);
+      if ((e.target as Element).closest('a, [data-search-open]')) setOpen(false);
     });
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && root.classList.contains('menu-open')) { setOpen(false); menuBtn.focus(); }
@@ -173,6 +176,8 @@ const name = isBlog ? site.blog.name : site.author;
   .nav-links { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 28px); list-style: none; margin: 0; padding: 0; }
   .site-nav a { color: inherit; text-decoration: none; padding-block: 6px; }
   .site-nav a:hover, .site-nav a[aria-current='page'] { color: var(--accent); }
+  .search-btn { font: inherit; color: inherit; background: none; border: 0; padding: 6px 0; cursor: pointer; }
+  .search-btn:hover { color: var(--accent); }
 
   /* The menu button: three bars that cross into an X when open. Shown only on small screens. */
   .menu-btn {
@@ -207,7 +212,7 @@ const name = isBlog ? site.blog.name : site.author;
       font: 400 clamp(1.75rem, 1.4rem + 2vw, 2.25rem)/1.1 var(--font-serif); letter-spacing: -0.02em;
       visibility: hidden; opacity: 0; transform: translateY(-6px);
     }
-    :global(.js) .has-menu .nav-links a { display: block; padding-block: 12px; }
+    :global(.js) .has-menu .nav-links :is(a, .search-btn) { display: block; width: 100%; text-align: left; padding-block: 12px; }
     :global(.js) .has-menu .nav-links li + li { border-top: 1px solid var(--line); }
     :global(.js.menu-open) .has-menu .nav-links { visibility: visible; opacity: 1; transform: none; }
     .site-nav.has-menu { gap: 10px; }

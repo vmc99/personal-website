@@ -3,6 +3,7 @@ title: "Welcome to Terminal Logs"
 description: "What this log is for, and why it is named after the terminal."
 publishedAt: 2025-09-22   # Shortened from the Hugo draft of this date. Vamsi to review the wording before publishing.
 topics: ["notes"]
+tags: ["writing", "meta"]
 series: "Getting Started"
 featured: true
 cover:

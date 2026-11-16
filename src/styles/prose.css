@@ -72,10 +72,30 @@
   .prose table { border-collapse: collapse; font: var(--step-small)/1.4 var(--font-sans); display: block; overflow-x: auto; }
   .prose th, .prose td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); }
 
-  /* Code blocks and figures break out of the reading column on wide screens. */
+  /* Code blocks and wide figures break out of the reading column on wide screens. */
   @media (min-width: 1040px) {
-    .prose :is(.expressive-code, figure) { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
+    .prose .expressive-code, .prose > figure.wide, .prose > .diagram { margin-inline: calc((var(--column) - var(--breakout)) / 2); }
   }
+  /* Direct children only: code blocks are <figure>s too, inside .expressive-code. */
+  .prose > figure { margin-block: 1.8em; }
+  .prose > figure img { width: 100%; height: auto; }
+  .prose > figure:not(.wide) img { max-height: 80vh; width: auto; max-width: 100%; }
+  .prose kbd {
+    font: 500 0.8em/1 var(--font-sans); background: var(--raised); border-radius: 3px;
+    padding: 0.15em 0.4em; box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .prose mark { background: var(--field-amber); color: var(--ink); border-radius: 2px; padding-inline: 2px; }
+  .prose blockquote cite { display: block; margin-top: 0.6em; font: normal 400 var(--step-small)/1.4 var(--font-sans); color: var(--muted); }
+  .prose blockquote cite::before { content: '— '; }
+  .prose li:has(> input[type='checkbox']) { list-style: none; margin-left: -1.3em; }
+  /* Task-list checkboxes drawn as cells: an empty cell to do, an accent cell done. */
+  .prose input[type='checkbox'] {
+    appearance: none; width: 0.72em; height: 0.72em; margin: 0 0.6em 0 0; border-radius: 2px;
+    background: var(--cell-idle); box-shadow: inset 0 0 0 1.5px var(--line); vertical-align: 0.02em;
+  }
+  .prose input[type='checkbox']:checked { background: var(--accent); box-shadow: none; }
+  .prose th { font-weight: 600; border-top: 0; }
+  .prose thead tr { box-shadow: inset 0 -1px 0 var(--ink); }
 
   .prose :is(h2, h3) { scroll-margin-top: 88px; }
   .prose .h-anchor {
@@ -111,12 +131,24 @@
   .toc { font-size: var(--step-small); }
   .toc summary { cursor: pointer; color: var(--muted); font-weight: 500; padding-block: 4px; }
   .toc ol { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: grid; gap: 6px; }
-  .toc li.sub { padding-left: var(--space-3); }
-  .toc a { color: var(--ink); text-decoration: none; }
+  .toc li { position: relative; padding-left: 14px; }
+  .toc li.sub { padding-left: calc(14px + var(--space-3)); }
+  .toc a { color: var(--ink); text-decoration: none; display: block; }
   .toc a:hover { color: var(--accent); }
+  /* The section being read: accent text and a cell beside it, the Logbook marker. */
+  .toc a[aria-current] { color: var(--accent); font-weight: 600; }
+  .toc a::before {
+    content: ''; position: absolute; left: 0; top: 0.5em; width: 6px; height: 6px; border-radius: 1.5px;
+    background: var(--accent); opacity: 0; transform: scale(.4);
+  }
+  .toc a[aria-current]::before { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .toc a::before { transition: opacity .2s ease-out, transform .2s ease-out; }
+  }
   @media (max-width: 1359px) {
     .toc { background: var(--raised); border-radius: var(--radius); padding: 10px 14px; }
   }
+
 
   .series { background: var(--raised); border-radius: var(--radius); padding: 14px 18px; font-size: var(--step-small); }
   /* Raised boxes are surfaces too: they fade with the page on a theme change. */
@@ -127,6 +159,12 @@
 
   /* ---------- End matter ---------- */
   .article-foot { margin-top: var(--space-6); display: grid; gap: var(--space-5); }
+  /* The end-of-article row: tags on the left (where a reader looks for more on the same thing),
+     copy link and all posts on the right. */
+  .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+  .post-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .post-tags .label { font-size: var(--step-small); color: var(--muted); margin-right: var(--space-1); }
+  .post-tags ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); font-size: var(--step-small); }
   .copy-link {
     font: 500 var(--step-small)/1 var(--font-sans); color: var(--ink);

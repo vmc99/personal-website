@@ -1,23 +1,47 @@
 ---
-// Blog search: a dialog over Pagefind's index of blog articles (built after `astro build`).
-// Opens from the header button or the `/` key. Results are rendered here in Logbook styles
-// rather than with Pagefind's stock UI. The index does not exist under `astro dev`.
----
-<button class="search-btn" type="button" data-search-open hidden aria-keyshortcuts="/">
-  Search
-</button>
+// Blog search: a dialog over Pagefind's index of blog articles (built after `astro build`),
+// plus the post list and tags embedded below, so it can show something before you type and
+// match tags by name. Opens from any [data-search-open] button or the `/` key.
+// Look: the blog's prompt mark at the start of the input, like a command line. Results are rows
+// like the activity map's preview card: the post's cell cover on its topic colour, date and topic,
+// title, and an excerpt with the matches marked. Arrow keys move through results; Enter opens one.
+// The full-text index does not exist under `astro dev`; tag matching and the post list still work.
+import Mark from './Mark.astro';
+import { getPosts, readMinutes, formatDate, allTags, tagSlug } from '../lib/posts';
+import { topic } from '../site';
 
+const posts = await getPosts();
+const data = {
+  posts: posts.map((p) => {
+    const t = topic(p.data.topics[0] ?? '');
+    return {
+      url: `/blog/${p.id}/`, slug: p.id, title: p.data.title, date: formatDate(p.data.publishedAt),
+      topic: t.label, field: t.field, min: readMinutes(p.body),
+      tags: p.data.tags.map((x) => ({ label: x, slug: tagSlug(x) })),
+    };
+  }),
+  tags: allTags(posts),
+};
+---
 <dialog class="search" aria-label="Search Terminal Logs">
   <form method="dialog" class="search-in" role="search">
-    <label class="visually-hidden" for="search-q">Search posts</label>
-    <input id="search-q" type="search" placeholder="Search posts" autocomplete="off" spellcheck="false" />
+    <Mark kind="prompt" class="search-mark" />
+    <label class="visually-hidden" for="search-q">Search the log</label>
+    <input id="search-q" type="search" placeholder="Search the log" autocomplete="off" spellcheck="false" enterkeyhint="search" />
     <button class="search-close" value="close" aria-label="Close search">Esc</button>
   </form>
-  <p class="search-status meta" role="status" aria-live="polite"></p>
-  <ol class="search-results"></ol>
+  <div class="search-body">
+    <p class="search-status" role="status" aria-live="polite"></p>
+    <div class="search-tags" hidden><p class="label">Tags</p><ul></ul></div>
+    <div class="search-list"><p class="label">Recent posts</p><ol></ol></div>
+  </div>
+  <p class="search-keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
 </dialog>
+<script type="application/json" id="search-data" set:html={JSON.stringify(data)} />
 
 <script>
+  type Post = { url: string; slug: string; title: string; date: string; topic: string; field: string; min: number; tags: { label: string; slug: string }[] };
+  type Tag = { label: string; slug: string; count: number };
   type Result = { url: string; excerpt: string; meta: { title?: string } };
   type Pagefind = {
     debouncedSearch: (q: string, opts?: object, ms?: number) => Promise<{ results: { data: () => Promise<Result> }[] } | null>;
@@ -26,29 +50,93 @@
   const dialog = document.querySelector<HTMLDialogElement>('dialog.search')!;
   const input = dialog.querySelector<HTMLInputElement>('input')!;
   const status = dialog.querySelector<HTMLElement>('.search-status')!;
-  const list = dialog.querySelector<HTMLOListElement>('.search-results')!;
-  const openBtn = document.querySelector<HTMLButtonElement>('[data-search-open]')!;
-  openBtn.hidden = false; // no JavaScript, no button
+  const tagBox = dialog.querySelector<HTMLElement>('.search-tags')!;
+  const listBox = dialog.querySelector<HTMLElement>('.search-list')!;
+  const list = listBox.querySelector('ol')!;
+  const { posts, tags } = JSON.parse(document.getElementById('search-data')!.textContent!) as { posts: Post[]; tags: Tag[] };
+  const byUrl = new Map(posts.map((p) => [p.url, p]));
+
+  // The same cover pattern as Cover.astro, small.
+  function cover(slug: string, field: string) {
+    let h = 2166136261;
+    for (const ch of slug) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    h = (h >>> 0) % 1000;
+    const el = document.createElement('span');
+    el.className = `sr-cover f-${field}`;
+    for (let i = 0; i < 42; i++) {
+      const v = (Math.imul(i + 1 + h, 2654435761) >>> 0) % 97;
+      const c = document.createElement('i');
+      if (v < 10) c.className = 'l3'; else if (v < 24) c.className = 'l2'; else if (v < 44) c.className = 'l1';
+      el.append(c);
+    }
+    return el;
+  }
+  const el = (tag: string, cls: string, text?: string) => {
+    const e = document.createElement(tag);
+    e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  function row(p: Post | undefined, url: string, title: string, excerpt?: string) {
+    const li = document.createElement('li');
+    const a = el('a', 'sr-item') as HTMLAnchorElement;
+    a.href = url;
+    if (p) a.append(cover(p.slug, p.field));
+    const text = el('span', 'sr-text');
+    if (p) text.append(el('span', 'sr-meta', `${p.date} · ${p.topic} · ${p.min} min`));
+    text.append(el('span', 'sr-title', title));
+    if (excerpt) {
+      const x = el('span', 'sr-excerpt');
+      x.innerHTML = excerpt; // Pagefind escapes the text and adds only <mark>
+      text.append(x);
+    }
+    a.append(text);
+    li.append(a);
+    return li;
+  }
+  function showTags(matching: Tag[]) {
+    tagBox.hidden = matching.length === 0;
+    tagBox.querySelector('ul')!.replaceChildren(...matching.slice(0, 12).map((t) => {
+      const li = document.createElement('li');
+      const a = el('a', 'chip', t.label) as HTMLAnchorElement;
+      a.href = `/blog/tags/${t.slug}/`;
+      a.append(el('span', 'n', ` ${t.count}`));
+      li.append(a);
+      return li;
+    }));
+  }
+  function idle() {
+    status.textContent = '';
+    showTags(tags);
+    listBox.querySelector('.label')!.textContent = 'Recent posts';
+    listBox.hidden = posts.length === 0;
+    list.replaceChildren(...posts.slice(0, 4).map((p) => row(p, p.url, p.title)));
+  }
 
   let pagefind: Pagefind | null = null;
+  let failed = false;
   async function load() {
-    if (pagefind) return pagefind;
+    if (pagefind || failed) return pagefind;
     try {
       const url = '/pagefind/pagefind.js';
       pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
     } catch {
-      status.textContent = 'Search is available on the built site only.';
+      failed = true;
     }
     return pagefind;
   }
 
   function open() {
     if (dialog.open) return;
+    if (!input.value) idle();
     dialog.showModal();
     input.select();
     load();
   }
-  openBtn.addEventListener('click', open);
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-search-open]')) open();
+  });
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-search-open]')) b.hidden = false; // no JavaScript, no button
   addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -56,69 +144,115 @@
     e.preventDefault();
     open();
   });
-  // A search field spends the first Escape clearing itself; close straight away instead.
-  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); dialog.close(); } });
-  // Close on a click on the backdrop.
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+  // Keyboard: arrows move between the input and the results; Escape closes from anywhere.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); dialog.close(); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = [...dialog.querySelectorAll<HTMLAnchorElement>('.search-body a')];
+    if (!items.length) return;
+    e.preventDefault();
+    const i = items.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'ArrowDown') items[Math.min(i + 1, items.length - 1)].focus();
+    else if (i <= 0) input.focus();
+    else items[i - 1].focus();
+  });
 
   let seq = 0;
   input.addEventListener('input', async () => {
     const q = input.value.trim();
     const mine = ++seq;
-    if (!q) { list.replaceChildren(); status.textContent = ''; return; }
+    if (!q) return idle();
+    const ql = q.toLowerCase();
+    const matching = tags.filter((t) => t.label.toLowerCase().includes(ql) || t.slug.includes(ql));
+    showTags(matching);
+    listBox.querySelector('.label')!.textContent = 'Posts';
     const pf = await load();
-    if (!pf) return;
-    const search = await pf.debouncedSearch(q, {}, 200);
-    if (!search || mine !== seq) return; // superseded by a later keystroke
-    const data = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
-    if (mine !== seq) return;
-    status.textContent = data.length === 0 ? `Nothing matches “${q}”.` : data.length === 1 ? 'One post.' : `${data.length} posts.`;
-    list.replaceChildren(
-      ...data.map((r) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = r.url;
-        a.textContent = r.meta.title ?? r.url;
-        const p = document.createElement('p');
-        p.innerHTML = r.excerpt; // Pagefind escapes the text and adds only <mark>
-        li.append(a, p);
-        return li;
-      })
-    );
+    let rows: HTMLLIElement[] = [];
+    if (pf) {
+      const search = await pf.debouncedSearch(q, {}, 180);
+      if (!search || mine !== seq) return; // superseded by a later keystroke
+      const data = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+      if (mine !== seq) return;
+      rows = data.map((r) => row(byUrl.get(r.url), r.url, r.meta.title ?? r.url, r.excerpt));
+    } else {
+      // No full-text index (astro dev): match titles and tags only.
+      rows = posts.filter((p) => p.title.toLowerCase().includes(ql) || p.tags.some((t) => t.label.toLowerCase().includes(ql))).map((p) => row(p, p.url, p.title));
+    }
+    listBox.hidden = rows.length === 0;
+    list.replaceChildren(...rows);
+    const n = rows.length;
+    status.textContent = n === 0 && matching.length === 0 ? `Nothing in the log matches “${q}”.` : n === 0 ? '' : n === 1 ? 'One post.' : `${n} posts.`;
   });
 </script>
 
 <style>
-  .search-btn {
-    font: 500 var(--step-small)/1 var(--font-sans); color: var(--ink);
-    background: none; border: 0; padding: 6px 0; cursor: pointer;
-  }
-  .search-btn:hover { color: var(--accent); }
-
   .search {
-    width: min(640px, calc(100vw - 32px)); max-height: min(80dvh, 720px);
-    margin: 12dvh auto auto; padding: var(--space-4);
+    width: min(720px, calc(100vw - 24px)); max-height: min(82dvh, 760px);
+    margin: 10dvh auto auto; padding: 0; overflow: hidden;
     background: var(--ground); color: var(--ink);
     border: 1px solid var(--line); border-radius: var(--radius);
+    flex-direction: column;
   }
-  .search::backdrop { background: color-mix(in oklab, var(--ink) 35%, transparent); }
-  .search-in { display: flex; gap: var(--space-3); align-items: center; }
+  .search[open] { display: flex; }
+  .search::backdrop { background: color-mix(in oklab, var(--ink) 40%, transparent); backdrop-filter: blur(2px); }
+
+  /* The command line: prompt mark, then the input. */
+  .search-in {
+    display: flex; gap: var(--space-3); align-items: center;
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+  .search-in :global(.search-mark) { height: 28px; flex: none; }
   .search-in input {
-    flex: 1; min-width: 0; font: 400 var(--step-lead)/1.2 var(--font-serif); color: var(--ink);
-    background: var(--raised); border: 0; border-radius: var(--radius); padding: 12px 14px;
+    flex: 1; min-width: 0; font: 400 clamp(1.5rem, 1.2rem + 1.2vw, 2rem)/1.15 var(--font-serif); letter-spacing: -0.01em;
+    color: var(--ink); background: none; border: 0; padding: 4px 0; caret-color: var(--accent);
   }
+  .search-in input::placeholder { color: var(--muted); }
+  .search-in input:focus-visible { outline: none; }
   .search-in input::-webkit-search-cancel-button { appearance: none; }
-  .search-in input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .search-in:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
   .search-close {
     font: 500 var(--step-small)/1 var(--font-sans); color: var(--muted);
-    background: var(--raised); border: 0; border-radius: var(--radius); padding: 10px 12px; cursor: pointer;
+    background: var(--raised); border: 0; border-radius: var(--radius); padding: 8px 10px; cursor: pointer;
   }
-  .search-status { margin-top: var(--space-3); min-height: 1.4em; }
-  .search-results { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
-  .search-results :global(li) { padding-block: var(--space-3); }
-  .search-results :global(li + li) { border-top: 1px solid var(--line); }
-  .search-results :global(a) { font: 400 1.25rem/1.25 var(--font-serif); color: var(--ink); text-decoration: none; }
-  .search-results :global(a:hover) { color: var(--accent); }
-  .search-results :global(p) { color: var(--muted); font-size: var(--step-small); margin-top: 4px; }
-  .search-results :global(mark) { background: var(--field-amber); color: var(--ink); border-radius: 2px; }
+
+  .search-body { overflow-y: auto; padding: var(--space-3) var(--space-4) var(--space-4); display: grid; gap: var(--space-4); align-content: start; }
+  .search-status { font-size: var(--step-small); color: var(--muted); }
+  .search-status:empty { display: none; }
+  .label { font-size: var(--step-small); color: var(--muted); font-weight: 500; margin-bottom: var(--space-2); }
+  .search-tags ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .search-tags :global(.n) { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .search-list ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+
+  /* A result: the post's cover on its topic colour, then date and topic, title, excerpt. */
+  .search-list :global(.sr-item) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start;
+    padding: 10px; margin-inline: -10px; border-radius: var(--radius); color: var(--ink); text-decoration: none;
+  }
+  .search-list :global(.sr-item:hover), .search-list :global(.sr-item:focus-visible) { background: var(--raised); outline: none; }
+  .search-list :global(.sr-item:focus-visible) { box-shadow: inset 3px 0 0 var(--accent); }
+  .search-list :global(.sr-cover) {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; width: 52px; padding: 6px; border-radius: 2px;
+  }
+  .search-list :global(.sr-cover i) { aspect-ratio: 1; border-radius: 1px; background: color-mix(in oklab, var(--ink) 9%, transparent); }
+  .search-list :global(.sr-cover i.l1) { background: color-mix(in oklab, var(--ink) 26%, transparent); }
+  .search-list :global(.sr-cover i.l2) { background: color-mix(in oklab, var(--ink) 52%, transparent); }
+  .search-list :global(.sr-cover i.l3) { background: var(--ink); }
+  .search-list :global(.sr-text) { display: grid; gap: 2px; }
+  .search-list :global(.sr-meta) { font-size: var(--step-small); color: var(--muted); }
+  .search-list :global(.sr-title) { font: 400 1.3125rem/1.2 var(--font-serif); letter-spacing: -0.01em; }
+  .search-list :global(.sr-excerpt) { font-size: var(--step-small); color: var(--muted); margin-top: 2px; }
+  .search-list :global(mark) { background: var(--field-amber); color: var(--ink); border-radius: 2px; padding-inline: 1px; }
+
+  .search-keys {
+    display: flex; gap: var(--space-4); padding: 10px var(--space-4); margin: 0;
+    font-size: var(--step-small); color: var(--muted); background: var(--raised);
+  }
+  .search-keys kbd {
+    font: 500 var(--step-small)/1 var(--font-sans); color: var(--ink); background: var(--ground);
+    border-radius: 3px; padding: 3px 5px; margin-right: 3px;
+  }
+  @media (hover: none), (max-width: 640px) { .search-keys { display: none; } }
+  @media (max-width: 640px) { .search { margin-top: 12px; max-height: calc(100dvh - 24px); } }
 </style>

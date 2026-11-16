@@ -17,7 +17,9 @@ const posts = defineCollection({
       publishedAt: z.coerce.date(),
       updatedAt: z.coerce.date().optional(),
       draft: z.boolean().default(false),
+      // One main topic (first) gives the post its field colour; tags are finer keywords, any number.
       topics: z.array(z.string()).default([]),
+      tags: z.array(z.string()).default([]),
       series: z.string().optional(),
       cover: z
         .object({
@@ -26,7 +28,8 @@ const posts = defineCollection({
           caption: z.string().optional(),
         })
         .optional(),
-      layout: z.enum(['technical', 'feature']).default('technical'),
+      // `format`, not `layout`: in MDX, Astro treats a `layout` field as a layout file to wrap the post.
+      format: z.enum(['technical', 'feature']).default('technical'),
       featured: z.boolean().default(false),
       relatedProjects: z.array(z.string()).default([]),
       relatedPosts: z.array(z.string()).default([]),

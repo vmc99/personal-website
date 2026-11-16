@@ -4,6 +4,7 @@ description: "A guide to setting up a productive development environment with mo
 publishedAt: 2025-09-22
 draft: true            # Still contains template text from the Hugo draft; rewrite around the real setup before publishing.
 topics: ["tools"]
+tags: ["terminal", "setup", "dotfiles"]
 series: "Development Setup"
 cover:
   src: ./msg.png

@@ -1,0 +1,49 @@
+---
+// Sample diagram: inline SVG drawn with the tokens, so it follows the theme and is never an
+// inverted image. Two drawings: across on wide screens, stacked on phones (DESIGN.md, Layout).
+const steps = [
+  { t: 'Findings', s: 'SonarQube', f: 'blue' },
+  { t: 'Plan', s: 'one file at a time', f: 'plum' },
+  { t: 'Edit', s: 'model proposes', f: 'amber' },
+  { t: 'Gate', s: 'compile, then tests', f: 'green' },
+];
+---
+<figure class="diagram" aria-labelledby="pipeline-cap">
+  <svg class="across" viewBox="0 0 928 190" role="img" aria-label="Findings, then plan, then edit, then the gate; the gate keeps the edit or sends it back to planning.">
+    {steps.map((s, i) => (
+      <g transform={`translate(${i * 236} 20)`}>
+        <rect class={`box f-${s.f}`} width="200" height="96" rx="6" />
+        <text class="t" x="20" y="44">{s.t}</text>
+        <text class="s" x="20" y="72">{s.s}</text>
+        {i < 3 && <path class="arrow" d="M206 48 h24 m-7 -6 l7 6 l-7 6" />}
+      </g>
+    ))}
+    <path class="arrow back" d="M808 116 v34 h-472 v-34 m-6 7 l6 -7 l6 7" />
+    <text class="s" x="572" y="176" text-anchor="middle">rejected: back to planning, with the reason</text>
+  </svg>
+  <svg class="stacked" viewBox="0 0 320 520" role="img" aria-label="Findings, then plan, then edit, then the gate; the gate keeps the edit or sends it back to planning.">
+    {steps.map((s, i) => (
+      <g transform={`translate(0 ${i * 128})`}>
+        <rect class={`box f-${s.f}`} width="250" height="96" rx="6" />
+        <text class="t" x="20" y="44">{s.t}</text>
+        <text class="s" x="20" y="72">{s.s}</text>
+        {i < 3 && <path class="arrow" d="M125 100 v24 m-6 -7 l6 7 l6 -7" />}
+      </g>
+    ))}
+    <path class="arrow back" d="M254 432 h40 v-256 h-40 m7 -6 l-7 6 l7 6" />
+  </svg>
+  <figcaption id="pipeline-cap">An edit is kept only when the project still compiles and its tests pass; otherwise it goes back to planning with the reason recorded.</figcaption>
+</figure>
+
+<style>
+  .diagram { margin-block: 1.8em; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .stacked { display: none; max-width: 340px; }
+  @media (max-width: 640px) { .across { display: none; } .stacked { display: block; } }
+  .box { stroke: none; }
+  .f-blue { fill: var(--field-blue); } .f-plum { fill: var(--field-plum); } .f-amber { fill: var(--field-amber); } .f-green { fill: var(--field-green); }
+  .t { font: 400 26px var(--font-serif); fill: var(--ink); }
+  .s { font: 400 15px var(--font-sans); fill: var(--muted); }
+  .arrow { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .back { stroke: var(--accent); stroke-dasharray: 5 5; }
+</style>

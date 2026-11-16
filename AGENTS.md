@@ -26,8 +26,9 @@ After changing Markdown or Expressive Code configuration, delete `node_modules/.
 
 ```text
 src/pages/                  portfolio: /, /work/<slug>/, /privacy-policy/, 404
-src/pages/blog/             blog: /blog/, /blog/<slug>/, /blog/topics/<topic>/, /blog/rss.xml
+src/pages/blog/             blog: /blog/, /blog/<slug>/, /blog/topics/<topic>/, /blog/tags/, /blog/tags/<tag>/, /blog/rss.xml
 src/content/posts/<slug>/   index.md or index.mdx, images beside it. Slug = folder name.
+src/components/mdx/         components for posts: Figure, YouTube
 src/content.config.ts       post schema
 src/components/, src/layouts/
 src/styles/tokens.css       every colour, size, space and radius
@@ -50,6 +51,7 @@ public/                     served as-is: CNAME, favicons, static/resume.pdf, te
 - **Do not touch** `public/CNAME`, the DNS or mail set-up, or the repository's Pages settings.
 - **Do not commit, push, merge into `main` or release** unless Vamsi asks. `main` serves the live site.
 - **Drafts are public once pushed.** `draft: true` keeps a post off the site, not off GitHub.
+- **Post front matter:** use `format: feature` for the feature layout, never `layout:` (MDX reads `layout` as a layout file and the build fails). The two `sample-*` posts are drafts for tuning the article design; build with `SHOW_DRAFTS=1` to see them.
 - Pin exact dependency versions. Check the installed package's own docs before relying on memory: Astro 7 replaced the remark/rehype Markdown pipeline with Sätteri.
 
 ## Skills

@@ -1,0 +1,72 @@
+---
+// A YouTube video in a post (MDX: <YouTube id="…" title="…" />). Nothing loads from YouTube until
+// the reader presses play: until then it is a dark screen with a play mark drawn in cells. On
+// play it becomes an embed from youtube-nocookie.com. Without JavaScript it links to the video.
+interface Props {
+  id: string;
+  title: string;
+  start?: number; // seconds
+  caption?: string;
+}
+const { id, title, start, caption } = Astro.props;
+const watch = `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ''}`;
+// A play triangle in cells, on the same 10-unit grid as the marks.
+const PLAY = [[0, 0], [0, 1], [1, 1], [0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3], [3, 3], [0, 4], [1, 4], [2, 4], [0, 5], [1, 5], [0, 6]];
+---
+<figure class="yt wide">
+  <a class="yt-frame flip" href={watch} data-yt={id} data-start={start} data-title={title}>
+    <svg class="yt-play" viewBox="0 0 38 68" aria-hidden="true">
+      {PLAY.map(([c, r]) => <rect x={c * 10} y={r * 10} width="8" height="8" rx="1.6" />)}
+    </svg>
+    <span class="yt-text">
+      <span class="yt-title">{title}</span>
+      <span class="yt-note">Plays from YouTube when you press play</span>
+    </span>
+  </a>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-yt]')) {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let modified clicks open YouTube
+      e.preventDefault();
+      const f = document.createElement('iframe');
+      const start = a.dataset.start ? `&start=${a.dataset.start}` : '';
+      f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0${start}`;
+      f.title = a.dataset.title ?? 'YouTube video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.className = 'yt-iframe';
+      a.replaceWith(f);
+      f.focus();
+    });
+  }
+</script>
+
+<style>
+  .yt-frame, figure :global(.yt-iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); }
+  .yt-frame {
+    position: relative; overflow: hidden; background: var(--ground); color: var(--ink); text-decoration: none;
+    display: grid; place-items: center;
+    /* A faint grid of cells behind the play mark. */
+    background-image:
+      linear-gradient(90deg, var(--ground) 3px, transparent 3px),
+      linear-gradient(var(--ground) 3px, transparent 3px),
+      linear-gradient(var(--cell-idle), var(--cell-idle));
+    background-size: 22px 22px, 22px 22px, 100% 100%;
+  }
+  .yt-play { width: clamp(30px, 6vw, 48px); height: auto; overflow: visible; }
+  .yt-play rect { fill: var(--accent); }
+  .yt-text {
+    position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 2px;
+    padding: clamp(14px, 3vw, 24px); background: linear-gradient(transparent, var(--ground) 40%);
+  }
+  .yt-title { font: 400 clamp(1.125rem, 1rem + 0.8vw, 1.5rem)/1.2 var(--font-serif); letter-spacing: -0.01em; }
+  .yt-note { font: 400 var(--step-small)/1.3 var(--font-sans); color: var(--muted); }
+  .yt-frame:hover .yt-play rect, .yt-frame:focus-visible .yt-play rect { fill: var(--accent-hover); }
+  @media (prefers-reduced-motion: no-preference) {
+    .yt-play { transition: transform .2s ease-out; }
+    .yt-frame:hover .yt-play { transform: scale(1.08); }
+  }
+</style>

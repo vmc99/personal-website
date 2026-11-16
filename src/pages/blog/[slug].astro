@@ -1,5 +1,5 @@
 ---
-// Article page, in two layouts chosen by the post's `layout` field.
+// Article page, in two layouts chosen by the post's `format` field.
 // Both open with the post's colour field: its topic colour, the meta line, a large serif title,
 // the dek, and either the generated cell cover or, when the post has artwork, the image set
 // across the field's bottom edge. It is the same block as the lead story on the blog landing,
@@ -15,7 +15,7 @@ import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import PostRows from '../../components/PostRows.astro';
 import AuthorBand from '../../components/AuthorBand.astro';
-import { getPosts, readMinutes, formatDate, isoDate, type Post } from '../../lib/posts';
+import { getPosts, readMinutes, formatDate, isoDate, tagSlug, type Post } from '../../lib/posts';
 import { site, topic } from '../../site';
 import '../../styles/prose.css';
 
@@ -26,7 +26,7 @@ export async function getStaticPaths() {
 
 const { post, all } = Astro.props as { post: Post; all: Post[] };
 const { Content, headings } = await render(post);
-const { title, description, publishedAt, updatedAt, topics, cover, layout, series } = post.data;
+const { title, description, publishedAt, updatedAt, topics, tags, cover, format, series } = post.data;
 const url = new URL(`/blog/${post.id}/`, site.url).href;
 const mainTopic = { slug: topics[0] ?? '', ...topic(topics[0] ?? '') };
 // The footnotes heading is visually hidden; leave it out of the contents.
@@ -63,7 +63,7 @@ const jsonLd = {
 ---
 <Base title={`${title} · ${site.blog.name}`} description={description} half="blog" type="article" image={`/og/${post.id}.png`}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <article class:list={['article', layout]} data-pagefind-body>
+  <article class:list={['article', format]} data-pagefind-body>
     <header class:list={['post-hero', `f-${mainTopic.field}`, { 'has-art': !!cover }]} style={`view-transition-name: post-field-${post.id}`}>
       <div class="post-hero-in">
         <div class="ph-text">
@@ -118,20 +118,31 @@ const jsonLd = {
       </div>
     </div>
 
-    <footer class="article-foot breakout" data-pagefind-ignore>
-      <div class="foot-actions">
-        <button class="copy-link" type="button" data-copy={url} hidden>Copy link</button>
-        <a href="/blog/">All posts</a>
+    <footer class="article-foot breakout">
+      <div class="foot-row">
+        {tags.length > 0 && (
+          <div class="post-tags">
+            <span class="label" data-pagefind-ignore>Tagged</span>
+            <ul>
+              {/* Indexed and weighted, so a search for a tag finds its posts. */}
+              {tags.map((t) => <li><a class="chip" href={`/blog/tags/${tagSlug(t)}/`} data-pagefind-filter="tag" data-pagefind-weight="8">{t}</a></li>)}
+            </ul>
+          </div>
+        )}
+        <div class="foot-actions" data-pagefind-ignore>
+          <button class="copy-link" type="button" data-copy={url} hidden>Copy link</button>
+          <a href="/blog/">All posts</a>
+        </div>
       </div>
       {nextPart && (
-        <a class={`field f-${topic(nextPart.data.topics[0] ?? '').field} next-part`} href={`/blog/${nextPart.id}/`}>
+        <a class={`field f-${topic(nextPart.data.topics[0] ?? '').field} next-part`} href={`/blog/${nextPart.id}/`} data-pagefind-ignore>
           <span class="meta">Next in {series}</span>
           <span class="np-title">{nextPart.data.title}</span>
         </a>
       )}
-      <AuthorBand />
+      <div data-pagefind-ignore><AuthorBand /></div>
       {related.length > 0 && (
-        <section class="related" aria-labelledby="related-h">
+        <section class="related" aria-labelledby="related-h" data-pagefind-ignore>
           <h2 id="related-h">Keep reading</h2>
           <PostRows posts={related} transition={false} />
         </section>
@@ -156,6 +167,29 @@ const jsonLd = {
   // The table of contents starts closed where it sits above the article.
   const details = document.querySelector<HTMLDetailsElement>('.toc details');
   if (details && !matchMedia('(min-width: 1360px)').matches) details.open = false;
+
+  // The contents mark the section being read: the last heading above a line a quarter of the way
+  // down the window, or the last one once the page is scrolled to the end.
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  let spyFrame = 0;
+  function spy() {
+    spyFrame = 0;
+    const line = innerHeight * 0.25;
+    let current = -1;
+    heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top <= line) current = i; });
+    if (current >= 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = heads.length - 1;
+    tocLinks.forEach((a, i) => {
+      if (i === current) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  if (tocLinks.length) {
+    const queue = () => { if (!spyFrame) spyFrame = requestAnimationFrame(spy); };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    spy();
+  }
 
   // Copy link, with feedback in the button itself.
   const btn = document.querySelector<HTMLButtonElement>('[data-copy]');
